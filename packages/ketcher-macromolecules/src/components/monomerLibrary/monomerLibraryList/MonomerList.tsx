@@ -30,6 +30,7 @@ import {
 import {
   MONOMER_LIBRARY_FAVORITES,
   MONOMER_LIBRARY_PEPTIDES,
+  MONOMER_TYPES,
   MonomerGroups,
 } from '../../../constants';
 import { MonomerItemType } from 'ketcher-core';
@@ -77,7 +78,18 @@ const MonomerList = ({
   );
   const ambiguousMonomers = isFavoriteTab
     ? selectAmbiguousMonomersInFavorites(monomers)
-    : selectAmbiguousMonomersInCategory(monomers, MonomerGroups.PEPTIDES);
+    : libraryName === MONOMER_LIBRARY_PEPTIDES
+      ? selectAmbiguousMonomersInCategory(monomers, MonomerGroups.PEPTIDES)
+      : libraryName === MONOMER_TYPES.RNA
+        ? [
+            MonomerGroups.SUGARS,
+            MonomerGroups.BASES,
+            MonomerGroups.PHOSPHATES,
+            MonomerGroups.NUCLEOTIDES,
+          ].flatMap((group) =>
+            selectAmbiguousMonomersInCategory(monomers, group),
+          )
+        : [];
   const [selectedMonomers, setSelectedMonomers] = useState('');
 
   useEffect(() => {
@@ -114,19 +126,18 @@ const MonomerList = ({
         </>
       )}
       <>
-        {(libraryName === MONOMER_LIBRARY_PEPTIDES || isFavoriteTab) &&
-          ambiguousMonomers.map((group) => {
-            return (
-              <MonomerGroup
-                key={group.groupTitle}
-                title={group.groupTitle}
-                items={group.groupItems}
-                libraryName={libraryName}
-                onItemClick={onItemClick}
-                selectedMonomerUniqueKey={selectedMonomers}
-              />
-            );
-          })}
+        {ambiguousMonomers.map((group, index) => {
+          return (
+            <MonomerGroup
+              key={`${group.groupTitle ?? 'ambiguous'}-${index}`}
+              title={group.groupTitle}
+              items={group.groupItems}
+              libraryName={libraryName}
+              onItemClick={onItemClick}
+              selectedMonomerUniqueKey={selectedMonomers}
+            />
+          );
+        })}
       </>
     </MonomerListContainer>
   );
