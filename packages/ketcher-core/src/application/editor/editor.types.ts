@@ -55,7 +55,7 @@ export interface Editor {
     x?: number,
     y?: number,
   ) => Struct;
-  structToAddFragment: (struct: Struct, x?: number, y?: number) => Struct;
+  structToAddFragment: (struct: Struct, x?: number, y?: number, recordHistory?: boolean) => Struct;
   subscribe: (eventName: string, handler: (data?: any) => any) => any;
   unsubscribe: (eventName: string, subscriber: any) => void;
   selection: (arg?: EditorSelection | 'all' | null) => EditorSelection | null;
@@ -81,6 +81,8 @@ export interface Editor {
     value: boolean | 'none' | 'solid' | 'shaded',
   ) => number;
   setSelectedSimpleObjectBracketType: (bracketType: 'bracket' | 'parenthesis' | 'brace') => number;
+  addBioShape: (shape: string) => number;
+  addDiagram: (kind: string) => number;
   setSelectedRingFillColor: (color?: string) => number;
   adjustSelectedAtomCharge: (delta: -1 | 1) => number;
   setSelectedAtomAttachmentPoint: () => number;

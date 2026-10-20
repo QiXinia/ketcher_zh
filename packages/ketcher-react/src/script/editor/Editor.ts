@@ -33,12 +33,16 @@ import {
   AttachmentPoints,
   AtomLabel,
   AttachmentPointName,
+  BIO_SHAPE_CATALOG,
   Bond,
   Coordinates,
+  DIAGRAM_CATALOG,
   Elements,
   fillNaturalAnalogueForPhosphateAndSugar,
   fromAtomsAttrs,
+  fromBioShapeAddition,
   fromBondAddition,
+  fromDiagramAddition,
   fromSelectedBondIndicatorVisibility,
   fromDescriptorsAlign,
   fromMultipleMove,
@@ -539,6 +543,9 @@ class Editor implements KetcherEditor {
 
     KetcherLogger.log('Editor.struct(), start', value, needToCenterStruct);
 
+    // A paste preview owns an action against the outgoing document; cancel it
+    // before the struct is replaced so the revert cannot target stale object ids.
+    if (this._tool?.cancel) this._tool.cancel();
     // New documents can reuse atom IDs; a previous document's hover is stale
     // even if that numerical ID happens to exist in the replacement structure.
     if (this._tool) this.hover(null);
@@ -558,7 +565,12 @@ class Editor implements KetcherEditor {
   }
 
   // this is used by API addFragment method
-  structToAddFragment(struct: Struct, x?: number, y?: number): Struct {
+  structToAddFragment(
+    struct: Struct,
+    x?: number,
+    y?: number,
+    recordHistory = false,
+  ): Struct {
     if (x != null && y != null) {
       const position = new Vec2(x, y);
       const [action] = fromPaste(
@@ -569,7 +581,7 @@ class Editor implements KetcherEditor {
         false,
         true,
       );
-      this.update(action, true);
+      this.update(action, !recordHistory);
     } else {
       const superStruct = struct.mergeInto(this.render.ctab.molecule.clone());
 
@@ -3359,6 +3371,84 @@ class Editor implements KetcherEditor {
       this.rotateController.rerender();
     }
     return changedCount;
+  }
+
+  addBioShape(shape: string): number {
+    const catalogEntry = BIO_SHAPE_CATALOG.find((entry) => entry.id === shape);
+    if (!catalogEntry) {
+      throw new Error(
+        `未知的生物图形 "${shape}"，可选值：${BIO_SHAPE_CATALOG.map(
+          (entry) => entry.id,
+        ).join('、')}`,
+      );
+    }
+
+    // Mirror centerSelectedObjects: the view box center is in canvas
+    // coordinates and has to be converted to model coordinates.
+    const viewBoxCenter = new Vec2(
+      this.render.viewBox.minX + this.render.viewBox.width / 2,
+      this.render.viewBox.minY + this.render.viewBox.height / 2,
+    );
+    const center = Scale.canvasToModel(viewBoxCenter, this.render.options);
+    const width = 10;
+    const height = width * catalogEntry.widthRatio;
+    const pos = [
+      new Vec2(center.x - width / 2, center.y - height / 2),
+      new Vec2(center.x + width / 2, center.y + height / 2),
+    ];
+
+    const action = fromBioShapeAddition(pos, catalogEntry.id);
+    const inverseAction = action.perform(this.render.ctab);
+    const newObjectId =
+      action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
+    if (!Number.isInteger(newObjectId)) {
+      throw new Error('生物图形创建失败');
+    }
+
+    this.update(inverseAction);
+    this.selection({ simpleObjects: [newObjectId] });
+    this.render.update(true, null);
+    this.rotateController.rerender();
+    return newObjectId;
+  }
+
+  addDiagram(kind: string): number {
+    const catalogEntry = DIAGRAM_CATALOG.find((entry) => entry.id === kind);
+    if (!catalogEntry) {
+      throw new Error(
+        `未知的专业图形 "${kind}"，可选值：${DIAGRAM_CATALOG.map(
+          (entry) => entry.id,
+        ).join('、')}`,
+      );
+    }
+
+    // Mirror addBioShape: the view box center is in canvas coordinates and
+    // has to be converted to model coordinates.
+    const viewBoxCenter = new Vec2(
+      this.render.viewBox.minX + this.render.viewBox.width / 2,
+      this.render.viewBox.minY + this.render.viewBox.height / 2,
+    );
+    const center = Scale.canvasToModel(viewBoxCenter, this.render.options);
+    const width = 10;
+    const height = width * catalogEntry.widthRatio;
+    const pos = [
+      new Vec2(center.x - width / 2, center.y - height / 2),
+      new Vec2(center.x + width / 2, center.y + height / 2),
+    ];
+
+    const action = fromDiagramAddition(pos, catalogEntry.id);
+    const inverseAction = action.perform(this.render.ctab);
+    const newObjectId =
+      action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
+    if (!Number.isInteger(newObjectId)) {
+      throw new Error('专业图形创建失败');
+    }
+
+    this.update(inverseAction);
+    this.selection({ simpleObjects: [newObjectId] });
+    this.render.update(true, null);
+    this.rotateController.rerender();
+    return newObjectId;
   }
 
   alignSelectedObjects(

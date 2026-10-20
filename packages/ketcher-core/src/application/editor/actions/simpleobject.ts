@@ -26,9 +26,17 @@ import {
 } from '../operations';
 import {
   SimpleObjectArrow,
-  SimpleObjectStyle,
+  SimpleObjectBioShape,
   SimpleObjectBracketType,
+  SimpleObjectBracketUsage,
+  SimpleObjectDiagramKind,
+  SimpleObjectFill,
+  SimpleObjectFlipType,
+  SimpleObjectMode,
+  SimpleObjectRepeatPattern,
+  SimpleObjectStyle,
 } from 'domain/entities/simpleObject';
+import type { Vec2 } from 'domain/entities/vec2';
 import type {
   SimpleObjectCurveProperty,
   SimpleObjectCurveValue,
@@ -46,6 +54,77 @@ export function fromSimpleObjectAddition(restruct, pos, mode, toCircle) {
   const action = new Action();
   action.addOp(new SimpleObjectAdd(pos, mode, toCircle));
   return action.perform(restruct);
+}
+
+/**
+ * Build (without performing) a bio-shape addition. Callers perform the action
+ * themselves so they can both update the editor with the inverse action and
+ * read the new object id from the performed add operation.
+ */
+export function fromBioShapeAddition(pos: Vec2[], shape: SimpleObjectBioShape) {
+  const action = new Action();
+  action.addOp(
+    new SimpleObjectAdd(
+      pos,
+      SimpleObjectMode.bioShape,
+      false,
+      undefined,
+      SimpleObjectStyle.plain,
+      SimpleObjectArrow.none,
+      SimpleObjectArrow.none,
+      false,
+      false,
+      SimpleObjectFill.none,
+      false,
+      SimpleObjectBracketType.bracket,
+      undefined,
+      1,
+      1,
+      SimpleObjectBracketUsage.unspecified,
+      SimpleObjectRepeatPattern.unspecified,
+      SimpleObjectFlipType.unspecified,
+      shape,
+    ),
+  );
+  return action;
+}
+
+/**
+ * Build (without performing) a professional canvas diagram addition. Callers
+ * perform the action themselves so they can both update the editor with the
+ * inverse action and read the new object id from the performed add operation.
+ */
+export function fromDiagramAddition(
+  pos: Vec2[],
+  diagramKind: SimpleObjectDiagramKind,
+) {
+  const action = new Action();
+  action.addOp(
+    new SimpleObjectAdd(
+      pos,
+      SimpleObjectMode.diagram,
+      false,
+      undefined,
+      SimpleObjectStyle.plain,
+      SimpleObjectArrow.none,
+      SimpleObjectArrow.none,
+      false,
+      false,
+      SimpleObjectFill.none,
+      false,
+      SimpleObjectBracketType.bracket,
+      undefined,
+      1,
+      1,
+      SimpleObjectBracketUsage.unspecified,
+      SimpleObjectRepeatPattern.unspecified,
+      SimpleObjectFlipType.unspecified,
+      undefined,
+      undefined,
+      diagramKind,
+    ),
+  );
+  return action;
 }
 
 export function fromSimpleObjectResizing(

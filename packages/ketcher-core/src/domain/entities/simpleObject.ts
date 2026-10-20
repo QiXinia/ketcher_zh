@@ -23,6 +23,8 @@ import {
 
 export enum SimpleObjectMode {
   ellipse = 'ellipse',
+  /** Perfect circle; rendered through the same ellipse path as `ellipse`. */
+  circle = 'circle',
   rectangle = 'rectangle',
   line = 'line',
   polyline = 'polyline',
@@ -30,7 +32,76 @@ export enum SimpleObjectMode {
   bezier = 'bezier',
   /** Independent ChemDraw-style bracket pair. */
   bracket = 'bracket',
+  /** BioDraw-style biological glyph defined by {@link SimpleObjectBioShape}. */
+  bioShape = 'bio-shape',
+  /** Professional canvas diagram defined by {@link SimpleObjectDiagramKind}. */
+  diagram = 'diagram',
 }
+
+/**
+ * Professional canvas diagrams (table, TLC plate, gel plate). The identifiers
+ * are persisted in KET, so they must stay stable. Geometry for every value
+ * lives in `./diagramShapes`.
+ */
+export enum SimpleObjectDiagramKind {
+  table = 'table',
+  tlcPlate = 'tlc-plate',
+  gelPlate = 'gel-plate',
+}
+
+/**
+ * BioDraw-style biological shapes. The identifiers are persisted in KET, so
+ * they must stay stable. Geometry for every value lives in `./bioShapes`.
+ */
+export enum SimpleObjectBioShape {
+  dnaHelix = 'dna-helix',
+  rnaHelix = 'rna-helix',
+  basePair = 'base-pair',
+  trna = 'trna',
+  plasmid = 'plasmid',
+  protein = 'protein',
+  membrane = 'membrane',
+  cell = 'cell',
+  virus = 'virus',
+}
+
+export interface BioShapeCatalogEntry {
+  id: SimpleObjectBioShape;
+  label: string;
+  /** Height / width ratio used when the shape is created. */
+  widthRatio: number;
+}
+
+/**
+ * Single source of truth for hosts that render a BioDraw shape palette.
+ * Adding a shape requires an entry here and geometry in `./bioShapes`.
+ */
+export const BIO_SHAPE_CATALOG: ReadonlyArray<BioShapeCatalogEntry> = [
+  { id: SimpleObjectBioShape.dnaHelix, label: 'DNA 双螺旋', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.rnaHelix, label: 'RNA 单链螺旋', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.basePair, label: '碱基对', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.trna, label: 'tRNA 三叶草', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.plasmid, label: '质粒', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.protein, label: '蛋白质链', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.membrane, label: '细胞膜', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.cell, label: '细胞', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.virus, label: '病毒', widthRatio: 0.7 },
+];
+
+/**
+ * Single source of truth for hosts that render a professional canvas diagram
+ * palette. Adding a diagram requires an entry here and geometry in
+ * `./diagramShapes`.
+ */
+export const DIAGRAM_CATALOG: ReadonlyArray<{
+  id: SimpleObjectDiagramKind;
+  label: string;
+  widthRatio: number;
+}> = [
+  { id: SimpleObjectDiagramKind.table, label: '表格', widthRatio: 0.7 },
+  { id: SimpleObjectDiagramKind.tlcPlate, label: 'TLC 薄层板', widthRatio: 0.75 },
+  { id: SimpleObjectDiagramKind.gelPlate, label: '凝胶电泳图', widthRatio: 0.8 },
+];
 
 export enum SimpleObjectBracketType {
   bracket = 'bracket',
@@ -100,6 +171,10 @@ export interface SimpleObjectAttributes {
   bracketUsage?: SimpleObjectBracketUsage;
   repeatPattern?: SimpleObjectRepeatPattern;
   flipType?: SimpleObjectFlipType;
+  /** Glyph drawn when `mode` is {@link SimpleObjectMode.bioShape}. */
+  bioShape?: SimpleObjectBioShape;
+  /** Diagram drawn when `mode` is {@link SimpleObjectMode.diagram}. */
+  diagramKind?: SimpleObjectDiagramKind;
   pos?: Array<Point>;
   initiallySelected?: initiallySelectedType;
   annotations?: ObjectAnnotation[];
@@ -122,6 +197,8 @@ export class SimpleObject extends BaseMicromoleculeEntity {
   bracketUsage: SimpleObjectBracketUsage;
   repeatPattern: SimpleObjectRepeatPattern;
   flipType: SimpleObjectFlipType;
+  bioShape: SimpleObjectBioShape;
+  diagramKind: SimpleObjectDiagramKind;
 
   constructor(attributes?: SimpleObjectAttributes) {
     super(attributes?.initiallySelected, attributes?.annotations);
@@ -149,6 +226,8 @@ export class SimpleObject extends BaseMicromoleculeEntity {
     this.bracketUsage = attributes?.bracketUsage ?? SimpleObjectBracketUsage.unspecified;
     this.repeatPattern = attributes?.repeatPattern ?? SimpleObjectRepeatPattern.unspecified;
     this.flipType = attributes?.flipType ?? SimpleObjectFlipType.unspecified;
+    this.bioShape = attributes?.bioShape ?? SimpleObjectBioShape.dnaHelix;
+    this.diagramKind = attributes?.diagramKind ?? SimpleObjectDiagramKind.table;
   }
 
   clone(): SimpleObject {
@@ -158,7 +237,10 @@ export class SimpleObject extends BaseMicromoleculeEntity {
   center(): Vec2 {
     if (
       this.mode === SimpleObjectMode.rectangle ||
-      this.mode === SimpleObjectMode.bracket
+      this.mode === SimpleObjectMode.bracket ||
+      this.mode === SimpleObjectMode.circle ||
+      this.mode === SimpleObjectMode.bioShape ||
+      this.mode === SimpleObjectMode.diagram
     ) {
       return Vec2.centre(this.pos[0], this.pos[1]);
     }

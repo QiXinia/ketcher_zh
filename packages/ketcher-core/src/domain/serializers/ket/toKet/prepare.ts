@@ -99,6 +99,10 @@ export function prepareStructForKet(struct: Struct) {
         ...(item.mode === 'bracket' && item.bracketUsage !== 'unspecified' ? { bracketUsage: item.bracketUsage } : {}),
         ...(item.mode === 'bracket' && item.repeatPattern !== 'unspecified' ? { repeatPattern: item.repeatPattern } : {}),
         ...(item.mode === 'bracket' && item.flipType !== 'unspecified' ? { flipType: item.flipType } : {}),
+        ...(item.mode === 'bio-shape' && item.bioShape ? { bioShape: item.bioShape } : {}),
+        ...(item.mode === 'diagram' && item.diagramKind
+          ? { diagramKind: item.diagramKind }
+          : {}),
         ...(item.annotations?.length ? { annotations: item.annotations } : {}),
       },
       selected: item.getInitiallySelected(),

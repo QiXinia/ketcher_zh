@@ -18,11 +18,17 @@
 import {
   SimpleObject,
   SimpleObjectArrow,
+  SimpleObjectBioShape,
+  SimpleObjectDiagramKind,
   SimpleObjectFill,
   SimpleObjectBracketType,
+  SimpleObjectBracketUsage,
+  SimpleObjectFlipType,
   SimpleObjectMode,
+  SimpleObjectRepeatPattern,
   SimpleObjectStyle,
 } from 'domain/entities/simpleObject';
+import type { ObjectAnnotation } from 'domain/entities/BaseMicromoleculeEntity';
 import { Vec2 } from 'domain/entities/vec2';
 
 import Base from './BaseOperation';
@@ -47,6 +53,12 @@ interface SimpleObjectAddData {
   doubleLineSpacing: number;
   color?: string;
   bracketType: SimpleObjectBracketType;
+  bracketUsage: SimpleObjectBracketUsage;
+  repeatPattern: SimpleObjectRepeatPattern;
+  flipType: SimpleObjectFlipType;
+  bioShape: SimpleObjectBioShape;
+  annotations: ObjectAnnotation[];
+  diagramKind: SimpleObjectDiagramKind;
 }
 export class SimpleObjectAdd extends Base {
   readonly data: SimpleObjectAddData;
@@ -67,6 +79,12 @@ export class SimpleObjectAdd extends Base {
     color?: string,
     lineWidth = 1,
     doubleLineSpacing = 1,
+    bracketUsage: SimpleObjectBracketUsage = SimpleObjectBracketUsage.unspecified,
+    repeatPattern: SimpleObjectRepeatPattern = SimpleObjectRepeatPattern.unspecified,
+    flipType: SimpleObjectFlipType = SimpleObjectFlipType.unspecified,
+    bioShape: SimpleObjectBioShape = SimpleObjectBioShape.dnaHelix,
+    annotations: ObjectAnnotation[] = [],
+    diagramKind: SimpleObjectDiagramKind = SimpleObjectDiagramKind.table,
   ) {
     super(OperationType.SIMPLE_OBJECT_ADD);
     this.data = {
@@ -85,6 +103,12 @@ export class SimpleObjectAdd extends Base {
       doubleLineSpacing,
       color,
       bracketType,
+      bracketUsage,
+      repeatPattern,
+      flipType,
+      bioShape,
+      annotations,
+      diagramKind,
     };
   }
 
@@ -103,6 +127,12 @@ export class SimpleObjectAdd extends Base {
       doubleLineSpacing: this.data.doubleLineSpacing,
       color: this.data.color,
       bracketType: this.data.bracketType,
+      bracketUsage: this.data.bracketUsage,
+      repeatPattern: this.data.repeatPattern,
+      flipType: this.data.flipType,
+      bioShape: this.data.bioShape,
+      diagramKind: this.data.diagramKind,
+      annotations: this.data.annotations,
     });
 
     if (this.data.id == null) {
@@ -149,6 +179,12 @@ interface SimpleObjectDeleteData {
   doubleLineSpacing?: number;
   color?: string;
   bracketType?: SimpleObjectBracketType;
+  bracketUsage?: SimpleObjectBracketUsage;
+  repeatPattern?: SimpleObjectRepeatPattern;
+  flipType?: SimpleObjectFlipType;
+  bioShape?: SimpleObjectBioShape;
+  diagramKind?: SimpleObjectDiagramKind;
+  annotations?: ObjectAnnotation[];
 }
 
 export class SimpleObjectDelete extends Base {
@@ -173,6 +209,12 @@ export class SimpleObjectDelete extends Base {
       doubleLineSpacing: 1,
       color: undefined,
       bracketType: SimpleObjectBracketType.bracket,
+      bracketUsage: SimpleObjectBracketUsage.unspecified,
+      repeatPattern: SimpleObjectRepeatPattern.unspecified,
+      flipType: SimpleObjectFlipType.unspecified,
+      bioShape: SimpleObjectBioShape.dnaHelix,
+      diagramKind: SimpleObjectDiagramKind.table,
+      annotations: [],
     };
     this.performed = false;
   }
@@ -180,6 +222,12 @@ export class SimpleObjectDelete extends Base {
   execute(restruct: any): void {
     const struct = restruct.molecule;
     const item = struct.simpleObjects.get(this.data.id);
+    if (!item) {
+      // A paste preview can outlive a document replacement. Its revert action
+      // must be idempotent instead of reading properties from a removed object.
+      this.performed = true;
+      return;
+    }
     // save to data current values. In future they could be used in invert for restoring simple object
     this.data.pos = item.pos.map((point) => new Vec2(point));
     this.data.mode = item.mode;
@@ -195,6 +243,16 @@ export class SimpleObjectDelete extends Base {
     this.data.doubleLineSpacing = item.doubleLineSpacing ?? 1;
     this.data.color = item.color;
     this.data.bracketType = item.bracketType ?? SimpleObjectBracketType.bracket;
+    this.data.bracketUsage =
+      item.bracketUsage ?? SimpleObjectBracketUsage.unspecified;
+    this.data.repeatPattern =
+      item.repeatPattern ?? SimpleObjectRepeatPattern.unspecified;
+    this.data.flipType = item.flipType ?? SimpleObjectFlipType.unspecified;
+    this.data.bioShape = item.bioShape ?? SimpleObjectBioShape.dnaHelix;
+    this.data.diagramKind = item.diagramKind ?? SimpleObjectDiagramKind.table;
+    this.data.annotations = (item.annotations ?? []).map(
+      (annotation: ObjectAnnotation) => ({ ...annotation }),
+    );
     this.performed = true;
 
     restruct.markItemRemoved();
@@ -221,6 +279,12 @@ export class SimpleObjectDelete extends Base {
       this.data.color,
       this.data.lineWidth,
       this.data.doubleLineSpacing,
+      this.data.bracketUsage,
+      this.data.repeatPattern,
+      this.data.flipType,
+      this.data.bioShape,
+      this.data.annotations,
+      this.data.diagramKind,
     );
   }
 }
@@ -553,7 +617,10 @@ export class SimpleObjectResize extends Base {
     const current = this.data.current;
     const item = struct.simpleObjects.get(id);
     const anchor = this.data.anchor;
-    if (item.mode === SimpleObjectMode.ellipse) {
+    if (
+      item.mode === SimpleObjectMode.ellipse ||
+      item.mode === SimpleObjectMode.circle
+    ) {
       if (anchor) {
         handleRectangleChangeWithAnchor(item, anchor, current);
       } else if (this.data.toCircle) {
@@ -586,7 +653,10 @@ export class SimpleObjectResize extends Base {
         this.data.current = previousPoint;
       }
     } else if (
-      (item.mode === SimpleObjectMode.rectangle || item.mode === SimpleObjectMode.bracket) &&
+      (item.mode === SimpleObjectMode.rectangle ||
+        item.mode === SimpleObjectMode.bracket ||
+        item.mode === SimpleObjectMode.bioShape ||
+        item.mode === SimpleObjectMode.diagram) &&
       anchor
     ) {
       handleRectangleChangeWithAnchor(item, anchor, current);

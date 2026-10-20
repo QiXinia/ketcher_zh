@@ -14,8 +14,12 @@
  * limitations under the License.
  ***************************************************************************/
 
+import { buildBioShapePath } from 'domain/entities/bioShapes';
+import { buildDiagramPath } from 'domain/entities/diagramShapes';
 import {
   SimpleObjectArrow,
+  SimpleObjectBioShape,
+  SimpleObjectDiagramKind,
   SimpleObjectFill,
   SimpleObjectMode,
   SimpleObjectBracketType,
@@ -64,7 +68,8 @@ class ReSimpleObject extends ReObject {
     let dist: number;
 
     switch (mode) {
-      case SimpleObjectMode.ellipse: {
+      case SimpleObjectMode.ellipse:
+      case SimpleObjectMode.circle: {
         const rad = Vec2.diff(pos[1], pos[0]);
         const rx = rad.x / 2;
         const ry = rad.y / 2;
@@ -83,7 +88,9 @@ class ReSimpleObject extends ReObject {
         }
         break;
       }
-      case SimpleObjectMode.rectangle: {
+      case SimpleObjectMode.rectangle:
+      case SimpleObjectMode.bioShape:
+      case SimpleObjectMode.diagram: {
         const topX = Math.min(pos[0].x, pos[1].x);
         const topY = Math.min(pos[0].y, pos[1].y);
         const bottomX = Math.max(pos[0].x, pos[1].x);
@@ -180,7 +187,10 @@ class ReSimpleObject extends ReObject {
     const refPoints: Array<Vec2> = [];
     switch (this.item.mode) {
       case SimpleObjectMode.ellipse:
-      case SimpleObjectMode.rectangle: {
+      case SimpleObjectMode.circle:
+      case SimpleObjectMode.rectangle:
+      case SimpleObjectMode.bioShape:
+      case SimpleObjectMode.diagram: {
         const p0: Vec2 = new Vec2(
           Math.min(this.item.pos[0].x, this.item.pos[1].x),
           Math.min(this.item.pos[0].y, this.item.pos[1].y),
@@ -194,12 +204,19 @@ class ReSimpleObject extends ReObject {
           new Vec2(p0.x + 0.5 * w, p0.y + h),
           new Vec2(p0.x, p0.y + 0.5 * h),
         );
-        refPoints.push(
-          p0,
-          new Vec2(p0.x, p0.y + h),
-          new Vec2(p0.x + w, p0.y + h),
-          new Vec2(p0.x + w, p0.y),
-        );
+        if (
+          this.item.mode === SimpleObjectMode.circle ||
+          this.item.mode === SimpleObjectMode.rectangle ||
+          this.item.mode === SimpleObjectMode.bioShape ||
+          this.item.mode === SimpleObjectMode.diagram
+        ) {
+          refPoints.push(
+            p0,
+            new Vec2(p0.x, p0.y + h),
+            new Vec2(p0.x + w, p0.y + h),
+            new Vec2(p0.x + w, p0.y),
+          );
+        }
         break;
       }
       case SimpleObjectMode.line: {
@@ -230,7 +247,10 @@ class ReSimpleObject extends ReObject {
     const refPoints: Array<Vec2> = [];
     switch (this.item.mode) {
       case SimpleObjectMode.ellipse:
-      case SimpleObjectMode.rectangle: {
+      case SimpleObjectMode.circle:
+      case SimpleObjectMode.rectangle:
+      case SimpleObjectMode.bioShape:
+      case SimpleObjectMode.diagram: {
         const p0: Vec2 = new Vec2(
           Math.min(this.item.pos[0].x, this.item.pos[1].x),
           Math.min(this.item.pos[0].y, this.item.pos[1].y),
@@ -244,7 +264,11 @@ class ReSimpleObject extends ReObject {
           new Vec2(p0.x + 0.5 * w, p0.y + h),
           new Vec2(p0.x, p0.y + 0.5 * h),
         );
-        if (this.item.mode === SimpleObjectMode.rectangle) {
+        if (
+          this.item.mode === SimpleObjectMode.rectangle ||
+          this.item.mode === SimpleObjectMode.bioShape ||
+          this.item.mode === SimpleObjectMode.diagram
+        ) {
           refPoints.push(
             p0,
             new Vec2(p0.x, p0.y + h),
@@ -299,7 +323,8 @@ class ReSimpleObject extends ReObject {
     // TODO: It seems that inheritance will be the better approach here
     const lineOffset = scaleFactor / 8;
     switch (this.item.mode) {
-      case SimpleObjectMode.ellipse: {
+      case SimpleObjectMode.ellipse:
+      case SimpleObjectMode.circle: {
         const rad = Vec2.diff(point[1], point[0]);
         const rx = rad.x / 2;
         const ry = rad.y / 2;
@@ -344,7 +369,11 @@ class ReSimpleObject extends ReObject {
         break;
       }
 
-      case SimpleObjectMode.rectangle: {
+      case SimpleObjectMode.rectangle:
+      // Bio shapes and diagrams are hit-tested and hovered through their
+      // bounding box, so the same outer/fill/inner rectangles work for them.
+      case SimpleObjectMode.bioShape:
+      case SimpleObjectMode.diagram: {
         const leftX = Math.min(point[0].x, point[1].x);
         const topY = Math.min(point[0].y, point[1].y);
         const rightX = Math.max(point[0].x, point[1].x) - leftX;
@@ -487,9 +516,15 @@ class ReSimpleObject extends ReObject {
     this.selectionSet = restruct.render.paper.set();
     this.selectionPointsSet = restruct.render.paper.set();
     this.selectionSet.push(
-      generatePath(this.item.mode, paper, pos, false, this.item.bracketType).attr(
-        styles.selectionStyleSimpleObject,
-      ),
+      generatePath(
+        this.item.mode,
+        paper,
+        pos,
+        false,
+        this.item.bracketType,
+        this.item.bioShape,
+        this.item.diagramKind,
+      ).attr(styles.selectionStyleSimpleObject),
     );
     refPoints.forEach((rp) => {
       const scaledRP = Scale.modelToCanvas(rp, restruct.render.options);
@@ -563,6 +598,9 @@ function generateCurvePaths(item: any, paper: any, pos: Vec2[], options: any): a
     paper,
     pos,
     item.closed,
+    item.bracketType,
+    item.bioShape,
+    item.diagramKind,
   );
   const paths = [mainPath];
   if (
@@ -688,10 +726,13 @@ function generatePath(
   pos: Vec2[],
   closed = false,
   bracketType?: SimpleObjectBracketType,
+  bioShape?: SimpleObjectBioShape,
+  diagramKind?: SimpleObjectDiagramKind,
 ): any {
   let path: any;
   switch (mode) {
-    case SimpleObjectMode.ellipse: {
+    case SimpleObjectMode.ellipse:
+    case SimpleObjectMode.circle: {
       path = draw.ellipse(paper, pos as [Vec2, Vec2]);
       break;
     }
@@ -741,6 +782,48 @@ function generatePath(
     }
     case SimpleObjectMode.bracket: {
       path = generateBracketPath(paper, pos, bracketType ?? SimpleObjectBracketType.bracket);
+      break;
+    }
+    case SimpleObjectMode.bioShape: {
+      const [first, second] = pos;
+      if (!first || !second) {
+        path = paper.path('');
+        break;
+      }
+      const left = Math.min(first.x, second.x);
+      const top = Math.min(first.y, second.y);
+      const width = Math.abs(second.x - first.x);
+      const height = Math.abs(second.y - first.y);
+      path = paper.path(
+        buildBioShapePath(
+          bioShape ?? SimpleObjectBioShape.dnaHelix,
+          left,
+          top,
+          width,
+          height,
+        ),
+      );
+      break;
+    }
+    case SimpleObjectMode.diagram: {
+      const [first, second] = pos;
+      if (!first || !second) {
+        path = paper.path('');
+        break;
+      }
+      const left = Math.min(first.x, second.x);
+      const top = Math.min(first.y, second.y);
+      const width = Math.abs(second.x - first.x);
+      const height = Math.abs(second.y - first.y);
+      path = paper.path(
+        buildDiagramPath(
+          diagramKind ?? SimpleObjectDiagramKind.table,
+          left,
+          top,
+          width,
+          height,
+        ),
+      );
       break;
     }
     default: {

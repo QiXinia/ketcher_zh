@@ -248,6 +248,14 @@ export function fromPaste(
       simpleObject.faded,
       simpleObject.bracketType,
       simpleObject.color,
+      simpleObject.lineWidth,
+      simpleObject.doubleLineSpacing,
+      simpleObject.bracketUsage,
+      simpleObject.repeatPattern,
+      simpleObject.flipType,
+      simpleObject.bioShape,
+      simpleObject.annotations,
+      simpleObject.diagramKind,
     ).perform(restruct);
     action.addOp(operation);
     items.simpleObjects.push(operation.data.id);

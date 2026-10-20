@@ -6,6 +6,7 @@
  * line objects with one polyline while keeping a single undoable operation.
  */
 import type { ReStruct } from 'application/render';
+import type { ObjectAnnotation } from 'domain/entities/BaseMicromoleculeEntity';
 import {
   SimpleObjectArrow,
   SimpleObjectFill,
@@ -33,6 +34,7 @@ type JoinLine = {
   doubleLineSpacing?: number;
   color?: string;
   bracketType?: SimpleObjectBracketType;
+  annotations?: ObjectAnnotation[];
 };
 
 function distance(a: Vec2, b: Vec2): number {
@@ -125,6 +127,7 @@ export function fromJoin(restruct: ReStruct, selection: JoinSelection | null) {
       doubleLineSpacing: item!.doubleLineSpacing,
       color: item!.color,
       bracketType: item!.bracketType,
+      annotations: item!.annotations,
     }));
 
   if (lines.length < 2) {
@@ -162,6 +165,11 @@ export function fromJoin(restruct: ReStruct, selection: JoinSelection | null) {
       lines[0].color,
       lines[0].lineWidth,
       lines[0].doubleLineSpacing,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      lines[0].annotations,
     ),
   );
   return action.perform(restruct);

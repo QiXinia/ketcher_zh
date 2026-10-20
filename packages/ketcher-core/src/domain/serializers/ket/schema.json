@@ -864,7 +864,7 @@
           "properties": {
             "mode": {
               "type": "string",
-              "enum": ["line", "rectangle", "circle", "ellipse", "polyline", "bezier", "bracket"]
+              "enum": ["line", "rectangle", "circle", "ellipse", "polyline", "bezier", "bracket", "bio-shape", "diagram"]
             },
             "style": {
               "type": "string",
@@ -920,6 +920,14 @@
             "flipType": {
               "type": "string",
               "enum": ["unspecified", "no-flip", "flip"]
+            },
+            "bioShape": {
+              "type": "string",
+              "enum": ["dna-helix", "rna-helix", "base-pair", "trna", "plasmid", "protein", "membrane", "cell", "virus"]
+            },
+            "diagramKind": {
+              "type": "string",
+              "enum": ["table", "tlc-plate", "gel-plate"]
             },
             "annotations": {
               "type": "array",
