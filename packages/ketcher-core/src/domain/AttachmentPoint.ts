@@ -21,6 +21,10 @@ import type { SnakeModePolymerBondRenderer } from 'application/render/renderers/
 import { isNumber } from 'lodash';
 import { isBondBetweenSugarAndBaseOfRna } from 'domain/helpers/monomers';
 
+type AttachmentPointMouseEvent = MouseEvent & {
+  attachmentPointName?: AttachmentPointName;
+};
+
 export class AttachmentPoint {
   static readonly attachmentPointVector = 6;
   static readonly attachmentPointLength = Math.hypot(
@@ -223,7 +227,8 @@ export class AttachmentPoint {
 
     hoverableAreaElement
       .on('mouseover', (event) => {
-        event.attachmentPointName = this.attachmentPointName;
+        (event as AttachmentPointMouseEvent).attachmentPointName =
+          this.attachmentPointName;
         this.editorEvents.mouseOverAttachmentPoint.dispatch(event);
       })
       .on('mouseleave', (event) => {
@@ -233,11 +238,13 @@ export class AttachmentPoint {
         this.editorEvents.mouseMoveAttachmentPoint.dispatch(event);
       })
       .on('mousedown', (event) => {
-        event.attachmentPointName = this.attachmentPointName;
+        (event as AttachmentPointMouseEvent).attachmentPointName =
+          this.attachmentPointName;
         this.editorEvents.mouseDownAttachmentPoint.dispatch(event);
       })
       .on('mouseup', (event) => {
-        event.attachmentPointName = this.attachmentPointName;
+        (event as AttachmentPointMouseEvent).attachmentPointName =
+          this.attachmentPointName;
         this.editorEvents.mouseUpAttachmentPoint.dispatch(event);
       });
 
