@@ -40,6 +40,7 @@ import { KetSerializer } from 'domain/serializers/ket/ketSerializer';
 import type { MolfileFormat } from 'domain/serializers/mol/mol.types';
 import { SGroup } from 'domain/entities/sgroup';
 import { Struct } from 'domain/entities/struct';
+import { BIO_SHAPE_CATALOG, DIAGRAM_CATALOG } from 'domain/entities/simpleObject';
 import assert from 'assert';
 import {
   EventEmitter,
@@ -67,7 +68,13 @@ import {
 import type { DocumentAnnotation, DocumentProperty } from 'domain/entities/struct';
 import type { ObjectAnnotation } from 'domain/entities/BaseMicromoleculeEntity';
 import { Vec2 } from 'domain/entities/vec2';
+import { Scale } from 'domain/helpers';
 import { type EditorSelection, EditorType } from './editor/editor.types';
+import {
+  type HelmMonomerInfo,
+  listHelmMonomers,
+  resolveHelmMonomer,
+} from './helmMonomers';
 import {
   type ExportImageParams,
   type SupportedImageFormats,
@@ -341,6 +348,58 @@ export class Ketcher {
     return rxnfile;
   }
 
+  /** True when the current selection contains at least one object. */
+  hasSelection(): boolean {
+    return !this.editor.structSelected().isBlank();
+  }
+
+  /**
+   * Serializes only the current selection for 3D handoff. Whole-canvas
+   * `getMolfile` behavior stays untouched.
+   */
+  async getSelectedMolfile(format?: 'v2000' | 'v3000'): Promise<string> {
+    const selected = this.getSelectedStructForExport('MOL');
+    const structureFormat =
+      format === 'v3000'
+        ? SupportedFormat.molV3000
+        : format === 'v2000'
+          ? SupportedFormat.mol
+          : SupportedFormat.molAuto;
+
+    return getStructure(
+      this.id,
+      this.#formatterFactory,
+      selected,
+      structureFormat,
+    );
+  }
+
+  /** Serializes only the current selection as SMILES for 3D handoff. */
+  async getSelectedSmiles(): Promise<string> {
+    const selected = this.getSelectedStructForExport('SMILES');
+
+    return getStructure(
+      this.id,
+      this.#formatterFactory,
+      selected,
+      SupportedFormat.smiles,
+    );
+  }
+
+  private getSelectedStructForExport(formatName: string): Struct {
+    const selected = this.editor.structSelected();
+    if (selected.isBlank()) {
+      throw new Error('请先选择需要导出的结构。');
+    }
+    if (selected.atoms.size === 0) {
+      throw new Error(`所选内容不包含原子，无法导出为 ${formatName}。`);
+    }
+    if (selected.isReaction || selected.isRxn()) {
+      throw new Error(`所选内容包含反应，无法导出为 ${formatName}。`);
+    }
+    return selected;
+  }
+
   getKet(): Promise<string> {
     return getStructure(
       this.id,
@@ -534,6 +593,124 @@ export class Ketcher {
     return (await this.indigo.convert(await this.getKet(), {
       outputFormat: ChemicalMimeType.HELM,
     })).struct;
+  }
+
+  /**
+   * Returns the catalog of built-in HELM monomers that the host workbench can
+   * offer. It is available in both micro and macro modes because it only reads
+   * the bundled monomer templates.
+   */
+  getHelmMonomerLibrary(): HelmMonomerInfo[] {
+    return listHelmMonomers();
+  }
+
+  /**
+   * Pastes one built-in HELM monomer into the micro editor at the viewport
+   * center. The host identifies the entry by its unique `key` (aliases are not
+   * unique across classes, e.g. `A` is both Adenine and Alanine).
+   */
+  async addHelmMonomer(key: string): Promise<{
+    key: string;
+    alias: string;
+    name: string;
+    atomCount: number;
+  }> {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error(
+        '当前处于大分子编辑模式，无法插入 HELM 单体，请先退出大分子编辑器再试。',
+      );
+    }
+
+    const normalizedKey = typeof key === 'string' ? key.trim() : '';
+    if (!normalizedKey) {
+      throw new Error('请提供要插入的 HELM 单体 key。');
+    }
+
+    const resolved = resolveHelmMonomer(normalizedKey);
+    if (!resolved) {
+      throw new Error(
+        `未找到 HELM 单体“${normalizedKey}”，请确认单体 key 是否正确。`,
+      );
+    }
+
+    const { info, struct } = resolved;
+    const render = this.editor.render;
+    const microModeScale = render.options?.microModeScale;
+    if (
+      typeof microModeScale !== 'number' ||
+      !Number.isFinite(microModeScale) ||
+      microModeScale <= 0
+    ) {
+      throw new Error('画布尚未初始化，暂时无法插入 HELM 单体，请稍后重试。');
+    }
+
+    const { viewBox } = render;
+    const viewportCenter = Scale.canvasToModel(
+      new Vec2(
+        viewBox.minX + viewBox.width / 2,
+        viewBox.minY + viewBox.height / 2,
+      ),
+      render.options,
+    );
+    const bbox = struct.getCoordBoundingBox();
+    const topLeftX = viewportCenter.x - (bbox.max.x - bbox.min.x) / 2;
+    const topLeftY = viewportCenter.y - (bbox.max.y - bbox.min.y) / 2;
+    const atomCount = struct.atoms.size;
+
+    // `structToAddFragment` records a single undo entry when asked; with
+    // explicit coordinates it pastes the struct with its bbox top-left at (x, y).
+    this.editor.structToAddFragment(struct, topLeftX, topLeftY, true);
+
+    return {
+      key: info.key,
+      alias: info.alias,
+      name: info.name,
+      atomCount,
+    };
+  }
+
+  /**
+   * Returns the native BioDraw glyph catalog. The host uses the stable `id`
+   * both for rendering the palette and for `addBioShape`.
+   */
+  getBioShapeCatalog(): Array<{
+    id: string;
+    label: string;
+    widthRatio: number;
+  }> {
+    return BIO_SHAPE_CATALOG.map((entry) => ({ ...entry }));
+  }
+
+  /** Inserts one native BioDraw glyph at the current viewport center. */
+  addBioShape(shape: string): number {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error(
+        '当前处于大分子编辑模式，无法插入 BioDraw 图形，请先退出大分子编辑器再试。',
+      );
+    }
+    return this.editor.addBioShape(shape);
+  }
+
+  /**
+   * Returns the native professional diagram catalog. The host uses the stable
+   * `id` both for rendering the palette and for `addDiagram`.
+   */
+  getDiagramCatalog(): Array<{
+    id: string;
+    label: string;
+    widthRatio: number;
+  }> {
+    return DIAGRAM_CATALOG.map((entry) => ({ ...entry }));
+  }
+
+  /** Inserts one native professional diagram at the viewport center. */
+  addDiagram(kind: string): number {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error(
+        '当前处于大分子编辑模式，无法插入专业图形，请先退出大分子编辑器再试。',
+      );
+    }
+    return this.editor.addDiagram(kind);
   }
 
   async getSequence(

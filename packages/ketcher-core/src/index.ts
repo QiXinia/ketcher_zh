@@ -28,6 +28,7 @@ export * from './infrastructure/services';
 
 export * from './application/formatters';
 export * from './application/render';
+export * from './application/helmMonomers';
 export * from './application/editor';
 export * from './application/ketcher';
 export * from './application/ketcher.types';
