@@ -18,6 +18,7 @@ import * as clipArea from '../component/cliparea/cliparea';
 
 import {
   type Editor,
+  type Struct,
   KetSerializer,
   formatProperties,
   ChemicalMimeType,
@@ -471,37 +472,61 @@ function isAbleToCopy(editor: Editor): boolean {
   return true;
 }
 
+/**
+ * True when the selected struct only holds graphics/text (simple objects,
+ * text, images) and therefore has no MOL/RXN representation. Such selections
+ * are copied as a KET-only payload instead of failing the copy.
+ */
+export function isGraphicsOnlyStruct(struct: Struct): boolean {
+  return (
+    struct.atoms.size === 0 &&
+    struct.bonds.size === 0 &&
+    struct.rxnArrows.size === 0 &&
+    struct.rxnPluses.size === 0
+  );
+}
+
 async function clipData(editor: Editor) {
   if (!isAbleToCopy(editor)) {
     return null;
   }
 
-  const res = {};
+  const res: Record<string, string> = {};
   const struct = editor.structSelected();
   const errorHandler = editor.errorHandler;
 
   try {
     const serializer = new KetSerializer();
     const ket = serializer.serialize(struct);
-    const ketcherInstance = ketcherProvider.getKetcher(editor.ketcherId);
 
-    const data = await getStructure(
-      editor.ketcherId,
-      ketcherInstance.formatterFactory,
-      struct,
-      SupportedFormat.molAuto,
-    );
-
+    // KET is always part of the payload, including graphics-only selections.
     res[ChemicalMimeType.KET] = ket;
 
-    const type = struct.isReaction
-      ? ChemicalMimeType.Mol
-      : ChemicalMimeType.Rxn;
+    try {
+      const ketcherInstance = ketcherProvider.getKetcher(editor.ketcherId);
+      const data = await getStructure(
+        editor.ketcherId,
+        ketcherInstance.formatterFactory,
+        struct,
+        SupportedFormat.molAuto,
+      );
 
-    res['text/plain'] = data;
-    res[type] = data;
+      const type = struct.isReaction
+        ? ChemicalMimeType.Mol
+        : ChemicalMimeType.Rxn;
 
-    return res;
+      res['text/plain'] = data;
+      res[type] = data;
+
+      return res;
+    } catch (e: any) {
+      if (!isGraphicsOnlyStruct(struct)) {
+        throw e;
+      }
+      // Expected fallback: graphics/text cannot be converted to MOL/RXN.
+      res['text/plain'] = ket;
+      return res;
+    }
   } catch (e: any) {
     KetcherLogger.error('hotkeys.ts::clipData', e);
     errorHandler && errorHandler(e.message);
@@ -515,7 +540,7 @@ function legacyClipData(editor: Editor) {
     return null;
   }
 
-  const res = {};
+  const res: Record<string, string> = {};
   const struct = editor.structSelected();
   const errorHandler = editor.errorHandler;
   const molSerializer = new MolSerializer();
@@ -524,14 +549,23 @@ function legacyClipData(editor: Editor) {
     const ket = serializer.serialize(struct);
     res[ChemicalMimeType.KET] = ket;
 
-    const type = struct.isReaction
-      ? ChemicalMimeType.Mol
-      : ChemicalMimeType.Rxn;
-    const data = molSerializer.serialize(struct);
-    res['text/plain'] = data;
-    res[type] = data;
+    try {
+      const type = struct.isReaction
+        ? ChemicalMimeType.Mol
+        : ChemicalMimeType.Rxn;
+      const data = molSerializer.serialize(struct);
+      res['text/plain'] = data;
+      res[type] = data;
 
-    return res;
+      return res;
+    } catch (e: any) {
+      if (!isGraphicsOnlyStruct(struct)) {
+        throw e;
+      }
+      // MolSerializer has no graphics representation, keep the KET payload.
+      res['text/plain'] = ket;
+      return res;
+    }
   } catch (e: any) {
     KetcherLogger.error('hotkeys.ts::legacyClipData', e);
     errorHandler && errorHandler(e.message);
