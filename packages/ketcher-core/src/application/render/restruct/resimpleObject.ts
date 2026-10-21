@@ -524,6 +524,8 @@ class ReSimpleObject extends ReObject {
         this.item.bracketType,
         this.item.bioShape,
         this.item.diagramKind,
+        this.item.cornerRadius ?? 0,
+        scaleFactor,
       ).attr(styles.selectionStyleSimpleObject),
     );
     refPoints.forEach((rp) => {
@@ -556,8 +558,29 @@ class ReSimpleObject extends ReObject {
       return Scale.modelToCanvas(p, options) || new Vec2();
     });
 
+    const { shadowPaths, mainPaths } = generateCurvePaths(
+      this.item,
+      render.paper,
+      pos,
+      options,
+    );
+
+    // The shadow is drawn first so it stays beneath the main outline. It is a
+    // plain muted stroke without decoration, arrowheads or fill.
+    shadowPaths.forEach((path) => {
+      path.attr({
+        ...(options.lineattr ?? {}),
+        stroke: '#8f8f8f',
+        'stroke-opacity': this.item.faded ? 0.2 : 0.4,
+        fill: 'none',
+      });
+      const offset = options.offset;
+      if (offset != null) path.translateAbs(offset.x, offset.y);
+      restruct.addReObjectPath(LayerMap.data, this.visel, path, null, true);
+    });
+
     const paths = [
-      ...generateCurvePaths(this.item, render.paper, pos, options),
+      ...mainPaths,
       ...generateArrowPaths(
         this.item.mode,
         render.paper,
@@ -592,17 +615,54 @@ class ReSimpleObject extends ReObject {
   }
 }
 
-function generateCurvePaths(item: any, paper: any, pos: Vec2[], options: any): any[] {
-  const mainPath = generatePath(
-    item.mode,
-    paper,
-    pos,
-    item.closed,
-    item.bracketType,
-    item.bioShape,
-    item.diagramKind,
+function generateCurvePaths(
+  item: any,
+  paper: any,
+  pos: Vec2[],
+  options: any,
+): { shadowPaths: any[]; mainPaths: any[] } {
+  const scale = options.microModeScale ?? 1;
+  const cornerRadius = item.cornerRadius ?? 0;
+  const shadowPaths: any[] = [];
+  const mainPaths: any[] = [];
+  mainPaths.push(
+    generatePath(
+      item.mode,
+      paper,
+      pos,
+      item.closed,
+      item.bracketType,
+      item.bioShape,
+      item.diagramKind,
+      cornerRadius,
+      scale,
+    ),
   );
-  const paths = [mainPath];
+
+  if (
+    item.shadow &&
+    item.mode === SimpleObjectMode.rectangle &&
+    pos.length >= 2
+  ) {
+    // Offset in screen units so the shadow keeps its size at every zoom level.
+    const shadowOffset = 3;
+    shadowPaths.push(
+      generatePath(
+        item.mode,
+        paper,
+        pos.map(
+          (point) => new Vec2(point.x + shadowOffset, point.y + shadowOffset),
+        ),
+        false,
+        undefined,
+        undefined,
+        undefined,
+        cornerRadius,
+        scale,
+      ),
+    );
+  }
+
   if (
     item.doubled &&
     (item.mode === SimpleObjectMode.line ||
@@ -614,7 +674,7 @@ function generateCurvePaths(item: any, paper: any, pos: Vec2[], options: any): a
     if (direction) {
       const gap = Math.max(2, options.microModeScale / 7) * (item.doubleLineSpacing ?? 1);
       const normal = new Vec2(-direction.y * gap, direction.x * gap);
-      paths.push(
+      mainPaths.push(
         generatePath(
           item.mode,
           paper,
@@ -624,7 +684,8 @@ function generateCurvePaths(item: any, paper: any, pos: Vec2[], options: any): a
       );
     }
   }
-  return paths;
+
+  return { shadowPaths, mainPaths };
 }
 
 function generateArrowPaths(
@@ -728,6 +789,8 @@ function generatePath(
   bracketType?: SimpleObjectBracketType,
   bioShape?: SimpleObjectBioShape,
   diagramKind?: SimpleObjectDiagramKind,
+  cornerRadius = 0,
+  cornerRadiusScale = 1,
 ): any {
   let path: any;
   switch (mode) {
@@ -737,7 +800,11 @@ function generatePath(
       break;
     }
     case SimpleObjectMode.rectangle: {
-      path = draw.rectangle(paper, pos as [Vec2, Vec2]);
+      path = generateRectanglePath(
+        paper,
+        pos as [Vec2, Vec2],
+        cornerRadius * cornerRadiusScale,
+      );
       break;
     }
     case SimpleObjectMode.line: {
@@ -832,6 +899,38 @@ function generatePath(
   }
 
   return path;
+}
+
+/**
+ * Rectangle path with optional rounded corners. Coordinates arrive in canvas
+ * units, so `radius` is already scaled. Hit testing stays bbox-based.
+ */
+function generateRectanglePath(
+  paper: any,
+  points: [Vec2, Vec2],
+  radius: number,
+): any {
+  const left = Math.min(points[0].x, points[1].x);
+  const right = Math.max(points[0].x, points[1].x);
+  const top = Math.min(points[0].y, points[1].y);
+  const bottom = Math.max(points[0].y, points[1].y);
+  const width = right - left;
+  const height = bottom - top;
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  if (!(r > 0)) return draw.rectangle(paper, points);
+
+  return paper.path([
+    'M', toFixed(left + r), toFixed(top),
+    'L', toFixed(right - r), toFixed(top),
+    'Q', toFixed(right), toFixed(top), toFixed(right), toFixed(top + r),
+    'L', toFixed(right), toFixed(bottom - r),
+    'Q', toFixed(right), toFixed(bottom), toFixed(right - r), toFixed(bottom),
+    'L', toFixed(left + r), toFixed(bottom),
+    'Q', toFixed(left), toFixed(bottom), toFixed(left), toFixed(bottom - r),
+    'L', toFixed(left), toFixed(top + r),
+    'Q', toFixed(left), toFixed(top), toFixed(left + r), toFixed(top),
+    'Z',
+  ]);
 }
 
 function bracketDistance(point: Vec2, pos: Vec2[]): number {

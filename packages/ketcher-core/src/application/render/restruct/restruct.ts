@@ -16,6 +16,7 @@
 
 import { Atom } from 'domain/entities/atom';
 import { Bond } from 'domain/entities/bond';
+import { compareSimpleObjectsZOrder } from 'domain/entities/simpleObject';
 import { FunctionalGroup } from 'domain/entities/functionalGroup';
 import { SGroup } from 'domain/entities/sgroup';
 import { Struct } from 'domain/entities/struct';
@@ -640,10 +641,23 @@ class ReStruct {
   showSimpleObjects(): void {
     const options = this.render.options;
 
-    this.simpleObjectsChanged.forEach((_value, id) => {
-      const simpleObject = this.simpleObjects.get(id);
-      if (simpleObject) simpleObject.show(this, options);
-    });
+    // Stacking order is explicit (zIndex, id as fallback) so a z-order
+    // reorder — which invalidates every simple object — reliably redraws the
+    // whole set bottom-to-top.
+    Array.from(this.simpleObjectsChanged.keys())
+      .filter((id) => this.simpleObjects.has(id))
+      .sort((idA, idB) =>
+        compareSimpleObjectsZOrder(
+          this.molecule.simpleObjects.get(idA),
+          idA,
+          this.molecule.simpleObjects.get(idB),
+          idB,
+        ),
+      )
+      .forEach((id) => {
+        const simpleObject = this.simpleObjects.get(id);
+        if (simpleObject) simpleObject.show(this, options);
+      });
   }
 
   showTexts() {

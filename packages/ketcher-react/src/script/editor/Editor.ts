@@ -56,6 +56,12 @@ import {
   fromSimpleObjectCurve,
   fromSimpleObjectBracket,
   fromSimpleObjectStyle,
+  fromSimpleObjectSettings,
+  fromSimpleObjectGroup,
+  fromSimpleObjectUngroup,
+  fromSimpleObjectLock,
+  fromSimpleObjectReorder,
+  fromFrameAddition,
   fromSelectedTextFormatting,
   fromNewCanvas,
   fromPaste,
@@ -128,9 +134,18 @@ import {
 } from 'ketcher-core';
 import {
   SimpleObjectArrow,
+  SimpleObjectDelete,
   SimpleObjectFill,
+  SimpleObjectMove,
   SimpleObjectStyle,
   SimpleObjectBracketType,
+  SimpleObjectSettings,
+  SimpleObjectZOrderCommand,
+  SimpleObjectNudgeDirection,
+  SIMPLE_OBJECT_NUDGE_STEP,
+  expandSimpleObjectGroupSelection,
+  validateSimpleObjectSettings,
+  FRAME_CATALOG,
 } from 'ketcher-core';
 import {
   DOMSubscription,
@@ -322,6 +337,7 @@ class Editor implements KetcherEditor {
 
   lastEvent: any;
   macromoleculeConvertionError: string | null | undefined;
+  private simpleObjectGroupCounter = 0;
 
   constructor(ketcherId, clientArea, options, serverSettings, prevEditor?) {
     this.render = new Render(
@@ -3280,6 +3296,16 @@ class Editor implements KetcherEditor {
           res[key] = resolvedCi[key].slice();
       });
 
+      // Grouped simple objects are selected as a unit: clicking any member
+      // expands the selection to every object sharing its groupId. 'all' is
+      // excluded because it already contains every object.
+      if (!selectAll && res.simpleObjects?.length) {
+        res.simpleObjects = expandSimpleObjectGroupSelection(
+          this.render.ctab.molecule.simpleObjects,
+          res.simpleObjects,
+        );
+      }
+
       if (Object.keys(res).length !== 0) {
         this._selection = res; // eslint-disable-line
       }
@@ -3442,6 +3468,44 @@ class Editor implements KetcherEditor {
       action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
     if (!Number.isInteger(newObjectId)) {
       throw new Error('专业图形创建失败');
+    }
+
+    this.update(inverseAction);
+    this.selection({ simpleObjects: [newObjectId] });
+    this.render.update(true, null);
+    this.rotateController.rerender();
+    return newObjectId;
+  }
+
+  /** Inserts one frame preset (see `FRAME_CATALOG`) at the viewport center. */
+  addFrame(kind: string): number {
+    const catalogEntry = FRAME_CATALOG.find((entry) => entry.id === kind);
+    if (!catalogEntry) {
+      throw new Error(
+        `未知的画框类型 "${kind}"，可选值：${FRAME_CATALOG.map(
+          (entry) => entry.id,
+        ).join('、')}`,
+      );
+    }
+
+    const viewBoxCenter = new Vec2(
+      this.render.viewBox.minX + this.render.viewBox.width / 2,
+      this.render.viewBox.minY + this.render.viewBox.height / 2,
+    );
+    const center = Scale.canvasToModel(viewBoxCenter, this.render.options);
+    const width = 10;
+    const height = width * catalogEntry.widthRatio;
+    const pos = [
+      new Vec2(center.x - width / 2, center.y - height / 2),
+      new Vec2(center.x + width / 2, center.y + height / 2),
+    ];
+
+    const action = fromFrameAddition(pos, catalogEntry.id);
+    const inverseAction = action.perform(this.render.ctab);
+    const newObjectId =
+      action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
+    if (!Number.isInteger(newObjectId)) {
+      throw new Error('画框创建失败');
     }
 
     this.update(inverseAction);
@@ -3636,6 +3700,200 @@ class Editor implements KetcherEditor {
       this.render.update(true, null);
     }
     return changedCount;
+  }
+
+  /** Selected simple object ids with group membership expanded. */
+  private selectedSimpleObjectIds(): number[] {
+    const ids = this.selection()?.simpleObjects ?? [];
+    if (!ids.length) return [];
+    return expandSimpleObjectGroupSelection(
+      this.render.ctab.molecule.simpleObjects,
+      ids,
+    );
+  }
+
+  /**
+   * Applies one settings request to every selected simple object as a single
+   * undo entry. The request is validated before anything changes; a request
+   * that changes nothing returns 0.
+   */
+  setSelectedSimpleObjectSettings(settings: SimpleObjectSettings): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+    const normalized = validateSimpleObjectSettings(settings);
+    if (!Object.keys(normalized).length) return 0;
+
+    const action = new Action();
+    ids.forEach((id) => {
+      action.mergeWith(fromSimpleObjectSettings(id, normalized));
+    });
+    const inverseAction = action.perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.rotateController.rerender();
+    }
+    return changedCount;
+  }
+
+  /** Groups the selected simple objects under one shared id. */
+  groupSelectedSimpleObjects(): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (ids.length < 2) throw new Error('Group 至少需要选择两个图形对象');
+    const objects = this.render.ctab.molecule.simpleObjects;
+    const groupIds = new Set<string>();
+    ids.forEach((id) => {
+      const groupId = objects.get(id)?.groupId;
+      if (groupId) groupIds.add(groupId);
+    });
+    if (
+      groupIds.size === 1 &&
+      ids.every((id) => objects.get(id)?.groupId === groupIds.values().next().value)
+    ) {
+      return 0;
+    }
+
+    this.simpleObjectGroupCounter += 1;
+    const groupId = `cw-group-${Date.now()}-${this.simpleObjectGroupCounter}`;
+    const inverseAction = fromSimpleObjectGroup(ids, groupId).perform(
+      this.render.ctab,
+    );
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.rotateController.rerender();
+    }
+    return changedCount;
+  }
+
+  /** Clears group membership of the selected simple objects. */
+  ungroupSelectedSimpleObjects(): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+    const inverseAction = fromSimpleObjectUngroup(ids).perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.rotateController.rerender();
+    }
+    return changedCount;
+  }
+
+  /** Locks or unlocks the selected simple objects (one undo entry). */
+  setSelectedSimpleObjectsLocked(locked: boolean): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+    const inverseAction = fromSimpleObjectLock(ids, locked).perform(
+      this.render.ctab,
+    );
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.rotateController.rerender();
+    }
+    return changedCount;
+  }
+
+  /** Moves the selected simple objects in the stacking order. */
+  reorderSelectedSimpleObjects(order: SimpleObjectZOrderCommand): number {
+    const commands: SimpleObjectZOrderCommand[] = [
+      'bring-to-front',
+      'bring-forward',
+      'send-backward',
+      'send-to-back',
+    ];
+    if (!commands.includes(order)) {
+      throw new Error(
+        `未知的叠放顺序 "${String(order)}"，可选值：${commands.join('、')}`,
+      );
+    }
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+
+    const action = fromSimpleObjectReorder(this.render.ctab, ids, order);
+    const inverseAction = action.perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      // Stacking is global and the operation already invalidated every simple
+      // object, but force one pass so the new DOM order is applied atomically.
+      this.render.update(true, null);
+      this.rotateController.rerender();
+    }
+    return changedCount;
+  }
+
+  /** Deletes the selected simple objects, skipping locked ones. */
+  deleteSelectedSimpleObjects(): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+    const objects = this.render.ctab.molecule.simpleObjects;
+    const deletable = ids.filter((id) => !objects.get(id)?.locked);
+    if (!deletable.length) return 0;
+
+    const action = new Action();
+    deletable.forEach((id) => action.addOp(new SimpleObjectDelete(id)));
+    const inverseAction = action.perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.selection(null);
+      this.rotateController.clean();
+    }
+    return changedCount;
+  }
+
+  /** Nudges the selected simple objects by half a model unit. */
+  nudgeSelectedSimpleObjects(direction: SimpleObjectNudgeDirection): number {
+    const deltas: Record<
+      SimpleObjectNudgeDirection,
+      [number, number]
+    > = {
+      left: [-SIMPLE_OBJECT_NUDGE_STEP, 0],
+      right: [SIMPLE_OBJECT_NUDGE_STEP, 0],
+      up: [0, -SIMPLE_OBJECT_NUDGE_STEP],
+      down: [0, SIMPLE_OBJECT_NUDGE_STEP],
+    };
+    const delta = deltas[direction];
+    if (!delta) {
+      throw new Error(
+        `未知的微移方向 "${String(direction)}"，可选值：left、right、up、down`,
+      );
+    }
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图形对象');
+    const objects = this.render.ctab.molecule.simpleObjects;
+    const movable = ids.filter((id) => {
+      const item = objects.get(id);
+      return Boolean(item) && !item?.locked;
+    });
+    if (!movable.length) return 0;
+
+    const action = new Action();
+    movable.forEach((id) => {
+      action.addOp(new SimpleObjectMove(id, new Vec2(delta[0], delta[1]), false));
+    });
+    const inverseAction = action.perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter(
+      (operation) => !operation.isDummy(this.render.ctab),
+    ).length;
+    if (changedCount) {
+      this.update(inverseAction);
+      this.rotateController.rerender();
+    }
+    return movable.length;
   }
 
   setSelectedRingFillColor(color?: string): number {

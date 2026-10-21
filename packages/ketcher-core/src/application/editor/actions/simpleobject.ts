@@ -18,6 +18,7 @@ import {
   SimpleObjectAdd,
   SimpleObjectDelete,
   SimpleObjectResize,
+  SimpleObjectSettingsSet,
   SimpleObjectStyleSet,
   SimpleObjectArrowSet,
   SimpleObjectCurveSet,
@@ -32,9 +33,14 @@ import {
   SimpleObjectDiagramKind,
   SimpleObjectFill,
   SimpleObjectFlipType,
+  SimpleObjectFrameKind,
   SimpleObjectMode,
   SimpleObjectRepeatPattern,
+  SimpleObjectSettings,
   SimpleObjectStyle,
+  SimpleObjectZOrderCommand,
+  compareSimpleObjectsZOrder,
+  getSimpleObjectFrameSpec,
 } from 'domain/entities/simpleObject';
 import type { Vec2 } from 'domain/entities/vec2';
 import type {
@@ -184,5 +190,163 @@ export function fromSimpleObjectCurve(
 export function fromSimpleObjectBracket(id: number, bracketType: SimpleObjectBracketType) {
   const action = new Action();
   action.addOp(new SimpleObjectBracketSet(id, bracketType));
+  return action;
+}
+
+/**
+ * Builds the settings patch for one object. Callers merge these actions into a
+ * single `Action` so one undo entry covers every selected object.
+ */
+export function fromSimpleObjectSettings(
+  id: number,
+  settings: SimpleObjectSettings,
+) {
+  const action = new Action();
+  action.addOp(new SimpleObjectSettingsSet(id, settings));
+  return action;
+}
+
+/** Assigns a group id to every object of the selection (one undo entry). */
+export function fromSimpleObjectGroup(ids: number[], groupId: string) {
+  const action = new Action();
+  ids.forEach((id) => {
+    action.addOp(new SimpleObjectSettingsSet(id, { groupId }));
+  });
+  return action;
+}
+
+/** Clears the group id of every object of an expanded selection. */
+export function fromSimpleObjectUngroup(ids: number[]) {
+  const action = new Action();
+  ids.forEach((id) => {
+    action.addOp(new SimpleObjectSettingsSet(id, { groupId: undefined }));
+  });
+  return action;
+}
+
+/** Locks or unlocks every object of the selection (one undo entry). */
+export function fromSimpleObjectLock(ids: number[], locked: boolean) {
+  const action = new Action();
+  ids.forEach((id) => {
+    action.addOp(new SimpleObjectSettingsSet(id, { locked }));
+  });
+  return action;
+}
+
+/**
+ * Computes the new bottom-to-top id order for a z-order command. Selected
+ * objects are always treated as one block so group members keep their
+ * relative order.
+ */
+export function reorderSimpleObjectIds(
+  ids: readonly number[],
+  selected: ReadonlySet<number>,
+  command: SimpleObjectZOrderCommand,
+): number[] {
+  const result = [...ids];
+  const picked = result.filter((id) => selected.has(id));
+  const rest = result.filter((id) => !selected.has(id));
+
+  if (command === 'bring-to-front') return [...rest, ...picked];
+  if (command === 'send-to-back') return [...picked, ...rest];
+
+  if (command === 'bring-forward') {
+    // Walk from the top so a contiguous selected block moves up exactly one
+    // slot without its own members swapping between themselves.
+    for (let index = result.length - 2; index >= 0; index -= 1) {
+      if (
+        selected.has(result[index]) &&
+        !selected.has(result[index + 1])
+      ) {
+        [result[index], result[index + 1]] = [
+          result[index + 1],
+          result[index],
+        ];
+      }
+    }
+    return result;
+  }
+
+  // send-backward
+  for (let index = 1; index < result.length; index += 1) {
+    if (selected.has(result[index]) && !selected.has(result[index - 1])) {
+      [result[index], result[index - 1]] = [result[index - 1], result[index]];
+    }
+  }
+  return result;
+}
+
+/**
+ * Builds the z-order action: reassigns dense `zIndex` values (0 = furthest
+ * back) for every object whose stacking position changes. Performing the
+ * action also invalidates every simple object because stacking is global.
+ */
+export function fromSimpleObjectReorder(
+  restruct: any,
+  selectedIds: readonly number[],
+  command: SimpleObjectZOrderCommand,
+) {
+  const objects = restruct.molecule.simpleObjects;
+  const visualOrder: number[] = Array.from(
+    objects.keys() as Iterable<number>,
+  ).sort((idA: number, idB: number) =>
+    compareSimpleObjectsZOrder(
+      objects.get(idA),
+      idA,
+      objects.get(idB),
+      idB,
+    ),
+  );
+  const selected = new Set<number>(
+    selectedIds.filter((id) => objects.has(id)),
+  );
+  const nextOrder = reorderSimpleObjectIds(visualOrder, selected, command);
+
+  const action = new Action();
+  if (nextOrder.every((id, index) => id === visualOrder[index])) {
+    return action;
+  }
+  nextOrder.forEach((id, index) => {
+    const item = objects.get(id);
+    if (!item || item.zIndex === index) return;
+    action.addOp(new SimpleObjectSettingsSet(id, { zIndex: index }));
+  });
+  return action;
+}
+
+/**
+ * Builds (without performing) a frame insertion. Callers perform the action so
+ * they can record the inverse in history and select the new object.
+ */
+export function fromFrameAddition(pos: Vec2[], kind: SimpleObjectFrameKind) {
+  const spec = getSimpleObjectFrameSpec(kind);
+  const action = new Action();
+  action.addOp(
+    new SimpleObjectAdd(
+      pos,
+      spec.mode,
+      false,
+      undefined,
+      SimpleObjectStyle.plain,
+      SimpleObjectArrow.none,
+      SimpleObjectArrow.none,
+      false,
+      false,
+      SimpleObjectFill.none,
+      false,
+      spec.bracketType ?? SimpleObjectBracketType.bracket,
+      undefined,
+      1,
+      1,
+      SimpleObjectBracketUsage.unspecified,
+      SimpleObjectRepeatPattern.unspecified,
+      SimpleObjectFlipType.unspecified,
+      undefined,
+      undefined,
+      SimpleObjectDiagramKind.table,
+      spec.cornerRadius ?? 0,
+      spec.shadow ?? false,
+    ),
+  );
   return action;
 }

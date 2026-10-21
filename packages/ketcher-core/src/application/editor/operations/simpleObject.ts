@@ -25,8 +25,10 @@ import {
   SimpleObjectBracketUsage,
   SimpleObjectFlipType,
   SimpleObjectMode,
+  SimpleObjectPatch,
   SimpleObjectRepeatPattern,
   SimpleObjectStyle,
+  SIMPLE_OBJECT_PATCH_KEYS,
 } from 'domain/entities/simpleObject';
 import type { ObjectAnnotation } from 'domain/entities/BaseMicromoleculeEntity';
 import { Vec2 } from 'domain/entities/vec2';
@@ -59,6 +61,11 @@ interface SimpleObjectAddData {
   bioShape: SimpleObjectBioShape;
   annotations: ObjectAnnotation[];
   diagramKind: SimpleObjectDiagramKind;
+  cornerRadius: number;
+  shadow: boolean;
+  groupId?: string;
+  locked: boolean;
+  zIndex?: number;
 }
 export class SimpleObjectAdd extends Base {
   readonly data: SimpleObjectAddData;
@@ -85,6 +92,11 @@ export class SimpleObjectAdd extends Base {
     bioShape: SimpleObjectBioShape = SimpleObjectBioShape.dnaHelix,
     annotations: ObjectAnnotation[] = [],
     diagramKind: SimpleObjectDiagramKind = SimpleObjectDiagramKind.table,
+    cornerRadius = 0,
+    shadow = false,
+    groupId?: string,
+    locked = false,
+    zIndex?: number,
   ) {
     super(OperationType.SIMPLE_OBJECT_ADD);
     this.data = {
@@ -109,6 +121,11 @@ export class SimpleObjectAdd extends Base {
       bioShape,
       annotations,
       diagramKind,
+      cornerRadius,
+      shadow,
+      groupId,
+      locked,
+      zIndex,
     };
   }
 
@@ -132,6 +149,11 @@ export class SimpleObjectAdd extends Base {
       flipType: this.data.flipType,
       bioShape: this.data.bioShape,
       diagramKind: this.data.diagramKind,
+      cornerRadius: this.data.cornerRadius,
+      shadow: this.data.shadow,
+      groupId: this.data.groupId,
+      locked: this.data.locked,
+      zIndex: this.data.zIndex,
       annotations: this.data.annotations,
     });
 
@@ -184,12 +206,19 @@ interface SimpleObjectDeleteData {
   flipType?: SimpleObjectFlipType;
   bioShape?: SimpleObjectBioShape;
   diagramKind?: SimpleObjectDiagramKind;
+  cornerRadius?: number;
+  shadow?: boolean;
+  groupId?: string;
+  locked?: boolean;
+  zIndex?: number;
   annotations?: ObjectAnnotation[];
 }
 
 export class SimpleObjectDelete extends Base {
   readonly data: SimpleObjectDeleteData;
   performed: boolean;
+  /** True when the delete was skipped because the object is locked. */
+  skippedLocked: boolean;
 
   constructor(id: number) {
     super(OperationType.SIMPLE_OBJECT_DELETE);
@@ -214,18 +243,31 @@ export class SimpleObjectDelete extends Base {
       flipType: SimpleObjectFlipType.unspecified,
       bioShape: SimpleObjectBioShape.dnaHelix,
       diagramKind: SimpleObjectDiagramKind.table,
+      cornerRadius: 0,
+      shadow: false,
+      groupId: undefined,
+      locked: false,
+      zIndex: undefined,
       annotations: [],
     };
     this.performed = false;
+    this.skippedLocked = false;
   }
 
   execute(restruct: any): void {
     const struct = restruct.molecule;
+    this.skippedLocked = false;
     const item = struct.simpleObjects.get(this.data.id);
     if (!item) {
       // A paste preview can outlive a document replacement. Its revert action
       // must be idempotent instead of reading properties from a removed object.
       this.performed = true;
+      return;
+    }
+    if (item.locked) {
+      // Locked objects stay on the canvas; the operation becomes a no-op so it
+      // must not be recorded in the undo history.
+      this.skippedLocked = true;
       return;
     }
     // save to data current values. In future they could be used in invert for restoring simple object
@@ -250,19 +292,29 @@ export class SimpleObjectDelete extends Base {
     this.data.flipType = item.flipType ?? SimpleObjectFlipType.unspecified;
     this.data.bioShape = item.bioShape ?? SimpleObjectBioShape.dnaHelix;
     this.data.diagramKind = item.diagramKind ?? SimpleObjectDiagramKind.table;
+    this.data.cornerRadius = item.cornerRadius ?? 0;
+    this.data.shadow = item.shadow ?? false;
+    this.data.groupId = item.groupId;
+    this.data.locked = item.locked ?? false;
+    this.data.zIndex = item.zIndex;
     this.data.annotations = (item.annotations ?? []).map(
       (annotation: ObjectAnnotation) => ({ ...annotation }),
     );
     this.performed = true;
 
     restruct.markItemRemoved();
-    restruct.clearVisel(restruct.simpleObjects.get(this.data.id).visel);
+    const reItem = restruct.simpleObjects.get(this.data.id);
+    if (reItem?.visel) restruct.clearVisel(reItem.visel);
     restruct.simpleObjects.delete(this.data.id);
 
     struct.simpleObjects.delete(this.data.id);
   }
 
   invert(): Base {
+    // A locked object was left untouched. The inverse must be a permanent
+    // no-op: reusing this operation would delete the object if it happened to
+    // be unlocked by the time the surrounding action is undone.
+    if (this.skippedLocked) return new SimpleObjectSettingsSet(this.data.id, {});
     return new SimpleObjectAdd(
       this.data.pos,
       this.data.mode,
@@ -285,7 +337,16 @@ export class SimpleObjectDelete extends Base {
       this.data.bioShape,
       this.data.annotations,
       this.data.diagramKind,
+      this.data.cornerRadius,
+      this.data.shadow,
+      this.data.groupId,
+      this.data.locked,
+      this.data.zIndex,
     );
+  }
+
+  isDummy(): boolean {
+    return this.skippedLocked;
   }
 }
 
@@ -518,6 +579,76 @@ export class SimpleObjectCurveSet extends Base {
   }
 }
 
+interface SimpleObjectSettingsData {
+  id: number;
+  settings: SimpleObjectPatch;
+  previous: SimpleObjectPatch;
+}
+
+/**
+ * Applies a partial settings patch (including group/lock/z-order state) to one
+ * simple object and remembers the previous values so a single undo entry can
+ * restore them. One instance is created per object; `Editor` merges them into
+ * a single `Action`.
+ */
+export class SimpleObjectSettingsSet extends Base {
+  readonly data: SimpleObjectSettingsData;
+
+  constructor(id: number, settings: SimpleObjectPatch) {
+    super(OperationType.SIMPLE_OBJECT_ATTR);
+    this.data = { id, settings: { ...settings }, previous: {} };
+  }
+
+  execute(restruct: any): void {
+    const item = restruct.molecule.simpleObjects.get(this.data.id);
+    if (!item) return;
+
+    let changed = false;
+    let zIndexChanged = false;
+    (Object.keys(this.data.settings) as Array<keyof SimpleObjectPatch>).forEach(
+      (key) => {
+        if (!SIMPLE_OBJECT_PATCH_KEYS.includes(key)) return;
+        const value = this.data.settings[key];
+        (this.data.previous as Record<string, unknown>)[key] = item[key];
+        if (item[key] === value) return;
+        item[key] = value;
+        changed = true;
+        if (key === 'zIndex') zIndexChanged = true;
+      },
+    );
+
+    if (!changed) return;
+    Base.invalidateItem(restruct, 'simpleObjects', this.data.id, 1);
+    if (zIndexChanged) {
+      // Stacking is a global property: every simple object has to be redrawn
+      // in the new (sorted) order, also on undo/redo through this operation.
+      restruct.molecule.simpleObjects.forEach(
+        (_item: SimpleObject, id: number) => {
+          Base.invalidateItem(restruct, 'simpleObjects', id, 1);
+        },
+      );
+    }
+  }
+
+  invert(): Base {
+    const inverse = new SimpleObjectSettingsSet(this.data.id, {
+      ...this.data.previous,
+    });
+    // Remember the values produced by this operation so `Editor.update()` can
+    // tell a real change from a no-op and redo reconstructs the same pair.
+    inverse.data.previous = { ...this.data.settings };
+    return inverse;
+  }
+
+  isDummy(): boolean {
+    return Object.keys(this.data.settings).every(
+      (key) =>
+        (this.data.settings as Record<string, unknown>)[key] ===
+        (this.data.previous as Record<string, unknown>)[key],
+    );
+  }
+}
+
 interface SimpleObjectMoveData {
   id: number;
   d: any;
@@ -537,6 +668,7 @@ export class SimpleObjectMove extends Base {
     const id = this.data.id;
     const d = this.data.d;
     const item = struct.simpleObjects.get(id);
+    if (!item || item.locked) return;
     item.pos.forEach((p) => p.add_(d));
     restruct.simpleObjects
       .get(id)
@@ -558,7 +690,8 @@ export class SimpleObjectMove extends Base {
     return move;
   }
 
-  isDummy() {
+  isDummy(restruct?: any) {
+    if (restruct?.molecule?.simpleObjects?.get(this.data.id)?.locked) return true;
     const { d } = this.data;
     return d.x === 0 && d.y === 0;
   }
@@ -616,6 +749,7 @@ export class SimpleObjectResize extends Base {
     const d = this.data.d;
     const current = this.data.current;
     const item = struct.simpleObjects.get(id);
+    if (!item || item.locked) return;
     const anchor = this.data.anchor;
     if (
       item.mode === SimpleObjectMode.ellipse ||
@@ -696,7 +830,8 @@ export class SimpleObjectResize extends Base {
     );
   }
 
-  isDummy() {
+  isDummy(restruct?: any) {
+    if (restruct?.molecule?.simpleObjects?.get(this.data.id)?.locked) return true;
     const { d } = this.data;
     return d.x === 0 && d.y === 0;
   }

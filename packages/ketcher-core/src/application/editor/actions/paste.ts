@@ -256,6 +256,11 @@ export function fromPaste(
       simpleObject.bioShape,
       simpleObject.annotations,
       simpleObject.diagramKind,
+      simpleObject.cornerRadius,
+      simpleObject.shadow,
+      simpleObject.groupId,
+      simpleObject.locked,
+      simpleObject.zIndex,
     ).perform(restruct);
     action.addOp(operation);
     items.simpleObjects.push(operation.data.id);

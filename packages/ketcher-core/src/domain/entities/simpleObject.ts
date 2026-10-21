@@ -103,6 +103,94 @@ export const DIAGRAM_CATALOG: ReadonlyArray<{
   { id: SimpleObjectDiagramKind.gelPlate, label: '凝胶电泳图', widthRatio: 0.8 },
 ];
 
+/**
+ * Professional-canvas frame presets. The identifiers are consumed by
+ * `Ketcher.addFrame`, so they must stay stable for hosts that keep a palette
+ * selection around. Frames are persisted as ordinary simple objects (mode,
+ * bracket type, corner radius, shadow), never as a distinct KET node type.
+ */
+export enum SimpleObjectFrameKind {
+  bracket = 'bracket',
+  parenthesis = 'parenthesis',
+  brace = 'brace',
+  rectangle = 'rectangle',
+  roundedRectangle = 'rounded-rectangle',
+  rectangleShadow = 'rectangle-shadow',
+  roundedRectangleShadow = 'rounded-rectangle-shadow',
+}
+
+/**
+ * Single source of truth for hosts that render an "Add Frame" palette.
+ * `widthRatio` is the created height / width ratio (frames are created with a
+ * fixed width of 10 model units).
+ */
+export const FRAME_CATALOG: ReadonlyArray<{
+  id: SimpleObjectFrameKind;
+  label: string;
+  widthRatio: number;
+}> = [
+  { id: SimpleObjectFrameKind.bracket, label: '方括号', widthRatio: 1.4 },
+  { id: SimpleObjectFrameKind.parenthesis, label: '圆括号', widthRatio: 1.4 },
+  { id: SimpleObjectFrameKind.brace, label: '花括号', widthRatio: 1.4 },
+  { id: SimpleObjectFrameKind.rectangle, label: '矩形', widthRatio: 0.7 },
+  { id: SimpleObjectFrameKind.roundedRectangle, label: '圆角矩形', widthRatio: 0.7 },
+  { id: SimpleObjectFrameKind.rectangleShadow, label: '阴影矩形', widthRatio: 0.7 },
+  {
+    id: SimpleObjectFrameKind.roundedRectangleShadow,
+    label: '圆角阴影矩形',
+    widthRatio: 0.7,
+  },
+];
+
+/** Corner radius (model units) used by the rounded frame presets. */
+export const FRAME_CORNER_RADIUS = 1.2;
+
+export interface SimpleObjectFrameSpec {
+  mode: SimpleObjectMode.bracket | SimpleObjectMode.rectangle;
+  bracketType?: SimpleObjectBracketType;
+  cornerRadius?: number;
+  shadow?: boolean;
+}
+
+/** Maps a frame catalog id to the simple-object attributes it creates. */
+export function getSimpleObjectFrameSpec(
+  kind: SimpleObjectFrameKind,
+): SimpleObjectFrameSpec {
+  switch (kind) {
+    case SimpleObjectFrameKind.bracket:
+      return {
+        mode: SimpleObjectMode.bracket,
+        bracketType: SimpleObjectBracketType.bracket,
+      };
+    case SimpleObjectFrameKind.parenthesis:
+      return {
+        mode: SimpleObjectMode.bracket,
+        bracketType: SimpleObjectBracketType.parenthesis,
+      };
+    case SimpleObjectFrameKind.brace:
+      return {
+        mode: SimpleObjectMode.bracket,
+        bracketType: SimpleObjectBracketType.brace,
+      };
+    case SimpleObjectFrameKind.roundedRectangle:
+      return {
+        mode: SimpleObjectMode.rectangle,
+        cornerRadius: FRAME_CORNER_RADIUS,
+      };
+    case SimpleObjectFrameKind.rectangleShadow:
+      return { mode: SimpleObjectMode.rectangle, shadow: true };
+    case SimpleObjectFrameKind.roundedRectangleShadow:
+      return {
+        mode: SimpleObjectMode.rectangle,
+        cornerRadius: FRAME_CORNER_RADIUS,
+        shadow: true,
+      };
+    case SimpleObjectFrameKind.rectangle:
+    default:
+      return { mode: SimpleObjectMode.rectangle };
+  }
+}
+
 export enum SimpleObjectBracketType {
   bracket = 'bracket',
   parenthesis = 'parenthesis',
@@ -175,9 +263,141 @@ export interface SimpleObjectAttributes {
   bioShape?: SimpleObjectBioShape;
   /** Diagram drawn when `mode` is {@link SimpleObjectMode.diagram}. */
   diagramKind?: SimpleObjectDiagramKind;
+  /** Shared by objects that are selected together as one logical group. */
+  groupId?: string;
+  /** Locked objects stay selectable but cannot be moved, resized or deleted. */
+  locked?: boolean;
+  /** Stacking order; lower values are drawn first (further back). */
+  zIndex?: number;
+  /** Rectangle corner radius in model units (0 = sharp corners). */
+  cornerRadius?: number;
+  /** Draws a muted offset shadow behind a rectangle. */
+  shadow?: boolean;
   pos?: Array<Point>;
   initiallySelected?: initiallySelectedType;
   annotations?: ObjectAnnotation[];
+}
+
+/**
+ * Complete geometric/paint settings accepted by
+ * `Editor.setSelectedSimpleObjectSettings`. Every field is optional; only the
+ * supplied fields are changed.
+ */
+export interface SimpleObjectSettings {
+  style?: SimpleObjectStyle;
+  color?: string;
+  lineWidth?: number;
+  doubleLineSpacing?: number;
+  doubled?: boolean;
+  closed?: boolean;
+  fill?: SimpleObjectFill;
+  faded?: boolean;
+  startArrow?: SimpleObjectArrow;
+  endArrow?: SimpleObjectArrow;
+  bracketType?: SimpleObjectBracketType;
+  bracketUsage?: SimpleObjectBracketUsage;
+  repeatPattern?: SimpleObjectRepeatPattern;
+  flipType?: SimpleObjectFlipType;
+  cornerRadius?: number;
+  shadow?: boolean;
+}
+
+const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
+
+function assertEnumValue(
+  value: unknown,
+  allowed: Record<string, string>,
+  label: string,
+) {
+  if (!Object.values(allowed).includes(value as string)) {
+    throw new Error(`图形${label}无效：${String(value)}`);
+  }
+}
+
+/**
+ * Validates a settings request before anything is changed. Unknown keys are
+ * ignored so hosts can forward their whole settings panel; the returned copy
+ * contains only the supported fields.
+ */
+export function validateSimpleObjectSettings(
+  settings: SimpleObjectSettings,
+): SimpleObjectSettings {
+  if (!settings || typeof settings !== 'object') {
+    throw new Error('图形设置必须是对象');
+  }
+  const result: SimpleObjectSettings = {};
+  const entries = Object.entries(settings) as Array<
+    [keyof SimpleObjectSettings, unknown]
+  >;
+  entries.forEach(([key, value]) => {
+    if (value === undefined) {
+      (result as Record<string, unknown>)[key] = undefined;
+      return;
+    }
+    switch (key) {
+      case 'style':
+        assertEnumValue(value, SimpleObjectStyle, '线型');
+        break;
+      case 'fill':
+        assertEnumValue(value, SimpleObjectFill, '填充');
+        break;
+      case 'startArrow':
+      case 'endArrow':
+        assertEnumValue(value, SimpleObjectArrow, '箭头');
+        break;
+      case 'bracketType':
+        assertEnumValue(value, SimpleObjectBracketType, '括号类型');
+        break;
+      case 'bracketUsage':
+        assertEnumValue(value, SimpleObjectBracketUsage, '括号用途');
+        break;
+      case 'repeatPattern':
+        assertEnumValue(value, SimpleObjectRepeatPattern, '重复模式');
+        break;
+      case 'flipType':
+        assertEnumValue(value, SimpleObjectFlipType, '翻转类型');
+        break;
+      case 'color':
+        if (typeof value !== 'string' || !HEX_COLOR.test(value)) {
+          throw new Error('图形对象颜色必须是 #rgb 或 #rrggbb 十六进制颜色');
+        }
+        break;
+      case 'lineWidth':
+      case 'doubleLineSpacing':
+        if (
+          typeof value !== 'number' ||
+          !Number.isFinite(value) ||
+          value < 0.25 ||
+          value > 8
+        ) {
+          throw new Error('曲线线宽和双线间距倍率必须在 0.25 到 8 之间');
+        }
+        break;
+      case 'cornerRadius':
+        if (
+          typeof value !== 'number' ||
+          !Number.isFinite(value) ||
+          value < 0 ||
+          value > 20
+        ) {
+          throw new Error('圆角半径必须在 0 到 20 之间');
+        }
+        break;
+      case 'doubled':
+      case 'closed':
+      case 'faded':
+      case 'shadow':
+        if (typeof value !== 'boolean') {
+          throw new Error(`图形${String(key)}设置必须是布尔值`);
+        }
+        break;
+      default:
+        // Unknown key: ignore it rather than failing the whole request.
+        return;
+    }
+    (result as Record<string, unknown>)[key] = value;
+  });
+  return result;
 }
 
 export class SimpleObject extends BaseMicromoleculeEntity {
@@ -199,6 +419,11 @@ export class SimpleObject extends BaseMicromoleculeEntity {
   flipType: SimpleObjectFlipType;
   bioShape: SimpleObjectBioShape;
   diagramKind: SimpleObjectDiagramKind;
+  groupId?: string;
+  locked: boolean;
+  zIndex?: number;
+  cornerRadius: number;
+  shadow: boolean;
 
   constructor(attributes?: SimpleObjectAttributes) {
     super(attributes?.initiallySelected, attributes?.annotations);
@@ -228,6 +453,11 @@ export class SimpleObject extends BaseMicromoleculeEntity {
     this.flipType = attributes?.flipType ?? SimpleObjectFlipType.unspecified;
     this.bioShape = attributes?.bioShape ?? SimpleObjectBioShape.dnaHelix;
     this.diagramKind = attributes?.diagramKind ?? SimpleObjectDiagramKind.table;
+    this.groupId = attributes?.groupId;
+    this.locked = attributes?.locked ?? false;
+    this.zIndex = attributes?.zIndex;
+    this.cornerRadius = attributes?.cornerRadius ?? 0;
+    this.shadow = attributes?.shadow ?? false;
   }
 
   clone(): SimpleObject {
@@ -253,4 +483,91 @@ export class SimpleObject extends BaseMicromoleculeEntity {
     }
     return this.pos[0] ?? new Vec2();
   }
+}
+
+/** Every persisted field an undoable simple-object patch can touch. */
+export const SIMPLE_OBJECT_PATCH_KEYS = [
+  'style',
+  'color',
+  'lineWidth',
+  'doubleLineSpacing',
+  'doubled',
+  'closed',
+  'fill',
+  'faded',
+  'startArrow',
+  'endArrow',
+  'bracketType',
+  'bracketUsage',
+  'repeatPattern',
+  'flipType',
+  'cornerRadius',
+  'shadow',
+  'groupId',
+  'locked',
+  'zIndex',
+] as const;
+
+export type SimpleObjectPatchKey = (typeof SIMPLE_OBJECT_PATCH_KEYS)[number];
+
+export type SimpleObjectPatch = {
+  [K in SimpleObjectPatchKey]?: SimpleObject[K];
+};
+
+export type SimpleObjectZOrderCommand =
+  | 'bring-to-front'
+  | 'bring-forward'
+  | 'send-backward'
+  | 'send-to-back';
+
+export type SimpleObjectNudgeDirection = 'left' | 'right' | 'up' | 'down';
+
+/** Step (model units) used by `Editor.nudgeSelectedSimpleObjects`. */
+export const SIMPLE_OBJECT_NUDGE_STEP = 0.5;
+
+/** Minimal read-only view of `Struct.simpleObjects` needed by group helpers. */
+export interface SimpleObjectLookup {
+  get(id: number): SimpleObject | undefined;
+  forEach(callback: (value: SimpleObject, key: number) => void): void;
+}
+
+/**
+ * Expands a selection of simple objects to every object sharing a `groupId`.
+ * Used by `Editor.selection` so clicking one member selects the whole group.
+ */
+export function expandSimpleObjectGroupSelection(
+  simpleObjects: SimpleObjectLookup,
+  ids: readonly number[],
+): number[] {
+  const groupIds = new Set<string>();
+  ids.forEach((id) => {
+    const groupId = simpleObjects.get(id)?.groupId;
+    if (groupId) groupIds.add(groupId);
+  });
+  if (groupIds.size === 0) return [...ids];
+
+  const expanded = new Set<number>(ids);
+  simpleObjects.forEach((item, id) => {
+    if (item.groupId && groupIds.has(item.groupId)) expanded.add(id);
+  });
+  return Array.from(expanded).sort((a, b) => a - b);
+}
+
+/** Stacking key: explicit zIndex, falling back to the object id. */
+export function simpleObjectZIndex(
+  item: { zIndex?: number } | undefined,
+  id: number,
+): number {
+  return typeof item?.zIndex === 'number' ? item.zIndex : id;
+}
+
+/** Ascending visual order (lowest value drawn first / furthest back). */
+export function compareSimpleObjectsZOrder(
+  itemA: { zIndex?: number } | undefined,
+  idA: number,
+  itemB: { zIndex?: number } | undefined,
+  idB: number,
+): number {
+  const diff = simpleObjectZIndex(itemA, idA) - simpleObjectZIndex(itemB, idB);
+  return diff === 0 ? idA - idB : diff;
 }

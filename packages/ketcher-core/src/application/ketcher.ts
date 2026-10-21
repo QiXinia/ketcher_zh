@@ -40,7 +40,14 @@ import { KetSerializer } from 'domain/serializers/ket/ketSerializer';
 import type { MolfileFormat } from 'domain/serializers/mol/mol.types';
 import { SGroup } from 'domain/entities/sgroup';
 import { Struct } from 'domain/entities/struct';
-import { BIO_SHAPE_CATALOG, DIAGRAM_CATALOG } from 'domain/entities/simpleObject';
+import {
+  BIO_SHAPE_CATALOG,
+  DIAGRAM_CATALOG,
+  FRAME_CATALOG,
+  type SimpleObjectNudgeDirection,
+  type SimpleObjectSettings,
+  type SimpleObjectZOrderCommand,
+} from 'domain/entities/simpleObject';
 import assert from 'assert';
 import {
   EventEmitter,
@@ -711,6 +718,63 @@ export class Ketcher {
       );
     }
     return this.editor.addDiagram(kind);
+  }
+
+  /**
+   * Returns the native professional-canvas frame catalog. The host uses the
+   * stable `id` both for rendering the palette and for `addFrame`.
+   */
+  getFrameCatalog(): Array<{
+    id: string;
+    label: string;
+    widthRatio: number;
+  }> {
+    return FRAME_CATALOG.map((entry) => ({ ...entry }));
+  }
+
+  /** Inserts one frame preset at the viewport center. */
+  addFrame(kind: string): number {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error(
+        '当前处于大分子编辑模式，无法插入画框，请先退出大分子编辑器再试。',
+      );
+    }
+    return this.editor.addFrame(kind);
+  }
+
+  /** Applies complete settings to every selected simple object (one undo entry). */
+  setSelectedSimpleObjectSettings(settings: SimpleObjectSettings): number {
+    return this.editor.setSelectedSimpleObjectSettings(settings);
+  }
+
+  /** Groups the selected simple objects so they select/move as one. */
+  groupSelectedSimpleObjects(): number {
+    return this.editor.groupSelectedSimpleObjects();
+  }
+
+  /** Removes group membership from the selected simple objects. */
+  ungroupSelectedSimpleObjects(): number {
+    return this.editor.ungroupSelectedSimpleObjects();
+  }
+
+  /** Locks or unlocks the selected simple objects. */
+  setSelectedSimpleObjectsLocked(locked: boolean): number {
+    return this.editor.setSelectedSimpleObjectsLocked(locked);
+  }
+
+  /** Brings the selected simple objects to front/forward/backward/back. */
+  reorderSelectedSimpleObjects(order: SimpleObjectZOrderCommand): number {
+    return this.editor.reorderSelectedSimpleObjects(order);
+  }
+
+  /** Deletes the selected simple objects, skipping locked ones. */
+  deleteSelectedSimpleObjects(): number {
+    return this.editor.deleteSelectedSimpleObjects();
+  }
+
+  /** Nudges the selected simple objects by half a model unit. */
+  nudgeSelectedSimpleObjects(direction: SimpleObjectNudgeDirection): number {
+    return this.editor.nudgeSelectedSimpleObjects(direction);
   }
 
   async getSequence(

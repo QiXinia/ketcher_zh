@@ -103,6 +103,11 @@ export function prepareStructForKet(struct: Struct) {
         ...(item.mode === 'diagram' && item.diagramKind
           ? { diagramKind: item.diagramKind }
           : {}),
+        ...(item.groupId ? { groupId: item.groupId } : {}),
+        ...(item.locked ? { locked: true } : {}),
+        ...(item.zIndex != null ? { zIndex: item.zIndex } : {}),
+        ...(item.cornerRadius ? { cornerRadius: item.cornerRadius } : {}),
+        ...(item.shadow ? { shadow: true } : {}),
         ...(item.annotations?.length ? { annotations: item.annotations } : {}),
       },
       selected: item.getInitiallySelected(),

@@ -30,6 +30,11 @@ import type {
   NicknameDraft,
   NicknameDefinition,
 } from 'domain/helpers/nicknames';
+import type {
+  SimpleObjectNudgeDirection,
+  SimpleObjectSettings,
+  SimpleObjectZOrderCommand,
+} from 'domain/entities/simpleObject';
 
 export type EditorSelection = {
   [key in typeof selectionKeys[number]]?: number[];
@@ -81,8 +86,16 @@ export interface Editor {
     value: boolean | 'none' | 'solid' | 'shaded',
   ) => number;
   setSelectedSimpleObjectBracketType: (bracketType: 'bracket' | 'parenthesis' | 'brace') => number;
+  setSelectedSimpleObjectSettings: (settings: SimpleObjectSettings) => number;
+  groupSelectedSimpleObjects: () => number;
+  ungroupSelectedSimpleObjects: () => number;
+  setSelectedSimpleObjectsLocked: (locked: boolean) => number;
+  reorderSelectedSimpleObjects: (order: SimpleObjectZOrderCommand) => number;
+  deleteSelectedSimpleObjects: () => number;
+  nudgeSelectedSimpleObjects: (direction: SimpleObjectNudgeDirection) => number;
   addBioShape: (shape: string) => number;
   addDiagram: (kind: string) => number;
+  addFrame: (kind: string) => number;
   setSelectedRingFillColor: (color?: string) => number;
   adjustSelectedAtomCharge: (delta: -1 | 1) => number;
   setSelectedAtomAttachmentPoint: () => number;

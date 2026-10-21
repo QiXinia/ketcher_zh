@@ -929,6 +929,23 @@
               "type": "string",
               "enum": ["table", "tlc-plate", "gel-plate"]
             },
+            "groupId": {
+              "type": "string"
+            },
+            "locked": {
+              "type": "boolean"
+            },
+            "zIndex": {
+              "type": "number"
+            },
+            "cornerRadius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "shadow": {
+              "type": "boolean"
+            },
             "annotations": {
               "type": "array",
               "items": { "$ref": "#/definitions/annotation" }

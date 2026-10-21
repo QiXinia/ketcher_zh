@@ -34,6 +34,10 @@ type JoinLine = {
   doubleLineSpacing?: number;
   color?: string;
   bracketType?: SimpleObjectBracketType;
+  cornerRadius?: number;
+  shadow?: boolean;
+  groupId?: string;
+  zIndex?: number;
   annotations?: ObjectAnnotation[];
 };
 
@@ -112,40 +116,47 @@ export function fromJoin(restruct: ReStruct, selection: JoinSelection | null) {
   const selectedIds = selection?.simpleObjects ?? [];
   const lines = selectedIds
     .map(id => ({ id, item: struct.simpleObjects.get(id) }))
-    .filter(({ item }) => item?.mode === SimpleObjectMode.line)
-    .map(({ id, item }) => ({
-      id,
-      pos: item!.pos,
-      style: item!.style,
-      startArrow: item!.startArrow,
-      endArrow: item!.endArrow,
-      doubled: item!.doubled,
-      closed: item!.closed,
-      fill: item!.fill,
-      faded: item!.faded,
-      lineWidth: item!.lineWidth,
-      doubleLineSpacing: item!.doubleLineSpacing,
-      color: item!.color,
-      bracketType: item!.bracketType,
-      annotations: item!.annotations,
-    }));
+    .filter(({ item }) => item?.mode === SimpleObjectMode.line);
+  if (lines.some(({ item }) => item?.locked)) {
+    throw new Error('已锁定的图形无法 Join，请先解锁');
+  }
+  const joinLines = lines.map(({ id, item }) => ({
+    id,
+    pos: item!.pos,
+    style: item!.style,
+    startArrow: item!.startArrow,
+    endArrow: item!.endArrow,
+    doubled: item!.doubled,
+    closed: item!.closed,
+    fill: item!.fill,
+    faded: item!.faded,
+    lineWidth: item!.lineWidth,
+    doubleLineSpacing: item!.doubleLineSpacing,
+    color: item!.color,
+    bracketType: item!.bracketType,
+    cornerRadius: item!.cornerRadius,
+    shadow: item!.shadow,
+    groupId: item!.groupId,
+    zIndex: item!.zIndex,
+    annotations: item!.annotations,
+  }));
 
-  if (lines.length < 2) {
+  if (joinLines.length < 2) {
     throw new Error('Join 至少需要选择两条直线曲线');
   }
 
-  const points = connectLines(lines);
+  const points = connectLines(joinLines);
   if (!points || points.length < 3) {
     throw new Error('所选曲线无法连接');
   }
 
   const action = new Action();
-  lines.forEach(({ id }) => action.addOp(new SimpleObjectDelete(id)));
-  const startLine = lines.find((line) =>
+  joinLines.forEach(({ id }) => action.addOp(new SimpleObjectDelete(id)));
+  const startLine = joinLines.find((line) =>
     line.pos.some((point) => distance(point, points[0]) <= JOIN_ENDPOINT_TOLERANCE),
   );
   const endPoint = points[points.length - 1];
-  const endLine = lines.find((line) =>
+  const endLine = joinLines.find((line) =>
     line.pos.some((point) => distance(point, endPoint) <= JOIN_ENDPOINT_TOLERANCE),
   );
   action.addOp(
@@ -154,22 +165,28 @@ export function fromJoin(restruct: ReStruct, selection: JoinSelection | null) {
       SimpleObjectMode.polyline,
       false,
       undefined,
-      lines[0].style ?? SimpleObjectStyle.plain,
+      joinLines[0].style ?? SimpleObjectStyle.plain,
       startLine ? arrowAt(startLine, points[0]) : SimpleObjectArrow.none,
       endLine ? arrowAt(endLine, endPoint) : SimpleObjectArrow.none,
-      lines[0].doubled,
-      lines[0].closed,
-      lines[0].fill,
-      lines[0].faded,
-      lines[0].bracketType,
-      lines[0].color,
-      lines[0].lineWidth,
-      lines[0].doubleLineSpacing,
+      joinLines[0].doubled,
+      joinLines[0].closed,
+      joinLines[0].fill,
+      joinLines[0].faded,
+      joinLines[0].bracketType,
+      joinLines[0].color,
+      joinLines[0].lineWidth,
+      joinLines[0].doubleLineSpacing,
       undefined,
       undefined,
       undefined,
       undefined,
-      lines[0].annotations,
+      joinLines[0].annotations,
+      undefined,
+      joinLines[0].cornerRadius,
+      joinLines[0].shadow,
+      joinLines[0].groupId,
+      false,
+      joinLines[0].zIndex,
     ),
   );
   return action.perform(restruct);
