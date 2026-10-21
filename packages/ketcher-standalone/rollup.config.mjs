@@ -12,6 +12,7 @@ import alias from '@rollup/plugin-alias';
 import { license } from '../../license-banner.mjs';
 import replace from '@rollup/plugin-replace';
 import OMT from '@surma/rollup-plugin-off-main-thread';
+import ts from 'typescript';
 
 const mode = {
   PRODUCTION: 'production',
@@ -63,7 +64,7 @@ const baseConfig = {
   plugins: [
     resolvePlugin({ extensions }),
     commonjs(),
-    typescript(),
+    typescript({ typescript: ts }),
     babel({
       extensions,
       babelHelpers: 'runtime',
