@@ -80,6 +80,7 @@ const config = {
     asPlugin(tsconfigPaths()),
     json(),
     typescript({
+      typescript: require('typescript'),
       // Core declarations are rebuilt separately; stale diagnostics can retain
       // their old alias paths even when a standalone tsc check passes.
       clean: isProduction,

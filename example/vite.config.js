@@ -294,8 +294,19 @@ export default defineConfig({
     }),
     normalizeHtmlTransformHook(
       createHtmlPlugin({
-        entry: '/src/index.tsx',
-        template: 'public/index.html',
+        pages: [
+          ['index', 'index'],
+          ['closable', 'closableIndex'],
+          ['duo', 'duoIndex'],
+          ['popup', 'popupIndex'],
+        ].map(([page, entry]) => ({
+          filename: `${page}.html`,
+          template: `public/${page}.html`,
+          entry: `/src/${entry}.tsx`,
+          injectOptions: {
+            tags: [{ injectTo: 'body', tag: 'script', children: 'var global = global || window' }],
+          },
+        })),
         inject: {
           tags: [
             {
