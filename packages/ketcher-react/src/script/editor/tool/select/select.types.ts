@@ -12,7 +12,7 @@ import type {
   ReactionArrowClosestItem,
 } from '../arrow/arrow.types';
 
-export type SelectMode = 'lasso' | 'fragment' | 'rectangle';
+export type SelectMode = 'lasso' | 'fragment' | 'rectangle' | 'curve-edit';
 
 type MergeItems = ReturnType<typeof getItemsToFuse>;
 
@@ -26,6 +26,61 @@ export type SelectionMoveDragContext = SharedDragContext & {
   action?: Action | null;
   item: ClosestItemWithMap<unknown>;
   xy0: Vec2;
+  tlcSpotMove?: {
+    id: number;
+    spotIndex: number;
+    laneIndex?: number;
+    baseSpots: Array<{ x: number; y: number; radius?: number; rf?: number }>;
+    baseLanes?: Array<{ x: number; label?: string; spots?: Array<{ x?: number; y: number; radius?: number; rf?: number }> }>;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+  tlcGuideMove?: {
+    id: number;
+    guide: 'origin' | 'solventFront';
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+  chromatogramPeakMove?: {
+    id: number;
+    peakIndex: number;
+    basePeaks: Array<{ x: number; height: number; width?: number; label?: string }>;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    baseline: number;
+  };
+  chromatogramBaselineMove?: {
+    id: number;
+    baseBaseline: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+  gelBandMove?: {
+    id: number;
+    bandIndex: number;
+    baseBands: Array<{ lane: number; y: number; width?: number; height?: number; label?: string }>;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+  gelLaneMove?: {
+    id: number;
+    laneIndex: number;
+    baseLanes: Array<{ x: number; label?: string }>;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
 };
 
 export type SimpleObjectSelectionDragContext = SelectionMoveDragContext & {

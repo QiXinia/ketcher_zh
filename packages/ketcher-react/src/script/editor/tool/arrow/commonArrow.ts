@@ -50,16 +50,19 @@ export class CommonArrowTool extends ArrowTool implements Tool {
 
   constructor(
     editor: Editor,
-    mode: RxnArrowMode | typeof MULTITAIL_ARROW_TOOL_NAME,
+    mode: RxnArrowMode | typeof MULTITAIL_ARROW_TOOL_NAME | { mode: RxnArrowMode; lineWidth?: number; lineStyle?: 'solid' | 'dashed' },
   ) {
     super(editor);
     this.multitailMoveTool = new MultitailArrowMoveTool(this.editor);
     this.reactionMoveTool = new ReactionArrowMoveTool(this.editor);
     this.editor.selection(null);
+    const arrowMode = typeof mode === 'object' ? mode.mode : mode;
+    const lineWidth = typeof mode === 'object' ? mode.lineWidth : undefined;
+    const lineStyle = typeof mode === 'object' ? mode.lineStyle : undefined;
     this.addTool =
-      mode === MULTITAIL_ARROW_TOOL_NAME
+      arrowMode === MULTITAIL_ARROW_TOOL_NAME
         ? new MultitailArrowAddTool(this.editor)
-        : new ReactionArrowAddTool(this.editor, mode);
+        : new ReactionArrowAddTool(this.editor, arrowMode, lineWidth, lineStyle);
   }
 
   mousedown(event: PointerEvent) {

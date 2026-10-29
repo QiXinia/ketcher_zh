@@ -44,6 +44,7 @@ import { ImageTool } from './image';
 import { SelectCommonTool } from './select';
 import CreateMonomerTool from './create-monomer';
 import FragmentSelectionTool from './fragmentSelection';
+import FragmentationTool from './fragmentation';
 import FreehandCurveTool from './freehandCurve';
 
 export const toolsMap: Record<string, ToolConstructorInterface> = {
@@ -51,6 +52,7 @@ export const toolsMap: Record<string, ToolConstructorInterface> = {
   rgroupatom: RGroupAtomTool,
   select: SelectCommonTool,
   fragmentSelection: FragmentSelectionTool,
+  fragmentation: FragmentationTool,
   sgroup: SGroupTool,
   eraser: EraserTool,
   atom: AtomTool,

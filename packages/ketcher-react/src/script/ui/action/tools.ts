@@ -140,6 +140,42 @@ const toolActions: Record<string, ToolActionEntry> = {
     disabled: (editor) => editor.isMonomerCreationWizardActive,
     hidden: (options) => isHidden(options, 'reaction-arrow-open-angle'),
   },
+  'reaction-arrow-one-sided-left': {
+    title: 'One-sided arrow (left)',
+    action: { tool: 'reactionarrow', opts: RxnArrowMode.OneSidedLeft },
+    disabled: (editor) => editor.isMonomerCreationWizardActive,
+    hidden: (options) => isHidden(options, 'reaction-arrow-one-sided-left'),
+  },
+  'reaction-arrow-one-sided-right': {
+    title: 'One-sided arrow (right)',
+    action: { tool: 'reactionarrow', opts: RxnArrowMode.OneSidedRight },
+    disabled: (editor) => editor.isMonomerCreationWizardActive,
+    hidden: (options) => isHidden(options, 'reaction-arrow-one-sided-right'),
+  },
+  'reaction-arrow-no-go-cross': {
+    title: 'No-go cross arrow',
+    action: { tool: 'reactionarrow', opts: RxnArrowMode.NoGoCross },
+    disabled: (editor) => editor.isMonomerCreationWizardActive,
+    hidden: (options) => isHidden(options, 'reaction-arrow-no-go-cross'),
+  },
+  'reaction-arrow-no-go-hash': {
+    title: 'No-go hash arrow',
+    action: { tool: 'reactionarrow', opts: RxnArrowMode.NoGoHash },
+    disabled: (editor) => editor.isMonomerCreationWizardActive,
+    hidden: (options) => isHidden(options, 'reaction-arrow-no-go-hash'),
+  },
+  'reaction-arrow-resonance': {
+    title: 'Resonance arrow',
+    action: { tool: 'reactionarrow', opts: RxnArrowMode.Resonance },
+    disabled: (editor) => editor.isMonomerCreationWizardActive,
+    hidden: (options) => isHidden(options, 'reaction-arrow-resonance'),
+  },
+  ...Object.fromEntries([
+    ['90-cw', RxnArrowMode.Rotation90CW, '90° CW'], ['90-ccw', RxnArrowMode.Rotation90CCW, '90° CCW'], ['90-single-cw', RxnArrowMode.Rotation90SingleCW, '90° Single CW'], ['90-single-ccw', RxnArrowMode.Rotation90SingleCCW, '90° Single CCW'], ['90-two-headed', RxnArrowMode.Rotation90TwoHeaded, '90° 2 Headed'],
+    ['120-cw', RxnArrowMode.Rotation120CW, '120° CW'], ['120-ccw', RxnArrowMode.Rotation120CCW, '120° CCW'], ['120-single-cw', RxnArrowMode.Rotation120SingleCW, '120° Single CW'], ['120-single-ccw', RxnArrowMode.Rotation120SingleCCW, '120° Single CCW'], ['120-two-headed', RxnArrowMode.Rotation120TwoHeaded, '120° 2 Headed'],
+    ['180-cw', RxnArrowMode.Rotation180CW, '180° CW'], ['180-ccw', RxnArrowMode.Rotation180CCW, '180° CCW'], ['180-single-cw', RxnArrowMode.Rotation180SingleCW, '180° Single CW'], ['180-single-ccw', RxnArrowMode.Rotation180SingleCCW, '180° Single CCW'], ['180-two-headed', RxnArrowMode.Rotation180TwoHeaded, '180° 2 Headed'],
+    ['270-cw', RxnArrowMode.Rotation270CW, '270° CW'], ['270-ccw', RxnArrowMode.Rotation270CCW, '270° CCW'], ['270-single-cw', RxnArrowMode.Rotation270SingleCW, '270° Single CW'], ['270-single-ccw', RxnArrowMode.Rotation270SingleCCW, '270° Single CCW'], ['270-two-headed', RxnArrowMode.Rotation270TwoHeaded, '270° 2 Headed'], ['270-elliptical-cw', RxnArrowMode.Rotation270EllipticalCW, '270° Elliptical CW'], ['270-elliptical-ccw', RxnArrowMode.Rotation270EllipticalCCW, '270° Elliptical CCW'],
+  ].map(([suffix, mode, title]) => [`reaction-arrow-rotation-${suffix}`, { title, action: { tool: 'reactionarrow', opts: mode }, disabled: (editor) => editor.isMonomerCreationWizardActive, hidden: (options) => isHidden(options, `reaction-arrow-rotation-${suffix}`) }])),
   'reaction-arrow-filled-triangle': {
     title: i18n.t('tools.arrowFilledTriangleTool'),
     action: { tool: 'reactionarrow', opts: RxnArrowMode.FilledTriangle },

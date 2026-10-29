@@ -16,6 +16,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import {
+  Action,
   type ReSGroup,
   type ReStruct,
   type Vec2,
@@ -24,6 +25,7 @@ import {
   fromItemsFuse,
   fromMultipleMove,
   fromSimpleObjectResizing,
+  fromSimpleObjectSettings,
   fromTextDeletion,
   fromTextUpdating,
   FunctionalGroup,
@@ -32,6 +34,8 @@ import {
   IMAGE_KEY,
   KetcherLogger,
   MULTITAIL_ARROW_KEY,
+  SimpleObjectDiagramKind,
+  SimpleObjectMode,
   isControlKey,
   SGroup,
   vectorUtils,
@@ -71,6 +75,8 @@ import {
   onSelectionStart,
   selMerge,
 } from './select.helpers';
+import { findTlcLaneSpotAtPosition, findTlcSpotAtPosition, getTlcSpotCoordinates } from './tlcSpotDrag';
+import { findGelBandAtPosition, getGelBandCoordinates } from './gelBandDrag';
 import {
   type DragContext,
   type SelectMode,
@@ -116,6 +122,10 @@ class SelectTool implements Tool {
     );
   }
 
+  private isCurveEditMode(): boolean {
+    return this.#mode === 'curve-edit';
+  }
+
   isSelectionRunning() {
     return this.#lassoHelper.running();
   }
@@ -158,7 +168,16 @@ class SelectTool implements Tool {
     );
 
     if (!ci) {
+      if (this.isCurveEditMode()) {
+        this.editor.selection(null);
+        return;
+      }
       onSelectionStart(event, this.editor, this.#lassoHelper);
+      return;
+    }
+
+    if (this.isCurveEditMode() && ci.map !== 'simpleObjects') {
+      this.editor.selection(null);
       return;
     }
 
@@ -177,6 +196,54 @@ class SelectTool implements Tool {
         item: ci,
         xy0: currentPosition,
       };
+      const tableResize = ci.map === 'simpleObjects'
+        ? getTableColumnResizeContext(ctab, ci.id, currentPosition)
+        : null;
+      if (tableResize) {
+        (this.dragCtx as any).tableColumnResize = tableResize;
+      }
+      const tlcSpotMove = ci.map === 'simpleObjects'
+        ? getTlcSpotMoveContext(ctab, ci.id, currentPosition)
+        : null;
+      if (tlcSpotMove && this.dragCtx?.item.map === 'simpleObjects') {
+        this.dragCtx.tlcSpotMove = tlcSpotMove;
+        this.dragCtx.action = new Action();
+      }
+      const tlcGuideMove = ci.map === 'simpleObjects'
+        ? getTlcGuideMoveContext(ctab, ci.id, currentPosition)
+        : null;
+      if (tlcGuideMove && this.dragCtx?.item.map === 'simpleObjects' && !tlcSpotMove) {
+        this.dragCtx.tlcGuideMove = tlcGuideMove;
+        this.dragCtx.action = new Action();
+      }
+      const chromatogramPeakMove = ci.map === 'simpleObjects'
+        ? getChromatogramPeakMoveContext(ctab, ci.id, currentPosition)
+        : null;
+      if (chromatogramPeakMove && this.dragCtx?.item.map === 'simpleObjects') {
+        this.dragCtx.chromatogramPeakMove = chromatogramPeakMove;
+        this.dragCtx.action = new Action();
+      }
+      const chromatogramBaselineMove = ci.map === 'simpleObjects'
+        ? getChromatogramBaselineMoveContext(ctab, ci.id, currentPosition)
+        : null;
+      if (chromatogramBaselineMove && this.dragCtx?.item.map === 'simpleObjects' && !chromatogramPeakMove) {
+        this.dragCtx.chromatogramBaselineMove = chromatogramBaselineMove;
+        this.dragCtx.action = new Action();
+      }
+      const gelBandMove = ci.map === 'simpleObjects'
+        ? getGelBandMoveContext(ctab, ci.id, currentPosition)
+        : null;
+      if (gelBandMove && this.dragCtx?.item.map === 'simpleObjects') {
+        this.dragCtx.gelBandMove = gelBandMove;
+        this.dragCtx.action = new Action();
+      }
+      if (!gelBandMove && ci.map === 'simpleObjects') {
+        const gelLaneMove = getGelLaneMoveContext(ctab, ci.id, currentPosition);
+        if (gelLaneMove && this.dragCtx?.item.map === 'simpleObjects') {
+          this.dragCtx.gelLaneMove = gelLaneMove;
+          this.dragCtx.action = new Action();
+        }
+      }
     }
 
     if (!ci || (ci.map === 'atoms' && !event.ctrlKey)) {
@@ -266,6 +333,124 @@ class SelectTool implements Tool {
       const selectionDragCtx = dragCtx;
       const atoms = restruct.molecule.atoms;
       const selection = editor.selection();
+      if (selectionDragCtx.tlcSpotMove) {
+        const current = CoordinateTransformation.pageToModel(event, rnd);
+        const coordinates = getTlcSpotCoordinates(selectionDragCtx.tlcSpotMove, current);
+        if (!coordinates) return true;
+        const { x, y } = coordinates;
+        const currentOptions = rnd.ctab.molecule.simpleObjects.get(selectionDragCtx.tlcSpotMove.id)?.diagramOptions ?? {};
+        if (selectionDragCtx.tlcSpotMove.laneIndex !== undefined) {
+          const lanes = (selectionDragCtx.tlcSpotMove.baseLanes ?? []).map((lane) => ({ ...lane, spots: (lane.spots ?? []).map((spot) => ({ ...spot })) }));
+          const lane = lanes[selectionDragCtx.tlcSpotMove.laneIndex];
+          const spot = lane?.spots?.[selectionDragCtx.tlcSpotMove.spotIndex];
+          if (!lane || !spot) return true;
+          const absoluteX = coordinates.x;
+          const absoluteY = coordinates.y;
+          const origin = currentOptions.originFraction === undefined ? currentOptions.baseline ?? 57 : 66 - 60 * Math.max(0, Math.min(1, currentOptions.originFraction));
+          const front = currentOptions.solventFrontFraction === undefined ? currentOptions.solventFront ?? 14 : 6 + 60 * Math.max(0, Math.min(1, currentOptions.solventFrontFraction));
+          spot.x = Math.max(-12, Math.min(12, absoluteX - lane.x));
+          if (spot.rf === undefined) spot.y = absoluteY;
+          else if (front !== origin) spot.rf = Math.max(0, Math.min(1, (absoluteY - origin) / (front - origin)));
+          const nextAction = fromSimpleObjectSettings(selectionDragCtx.tlcSpotMove.id, { diagramOptions: { ...currentOptions, tlcLanes: lanes } });
+          if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+          selectionDragCtx.action = nextAction.perform(rnd.ctab);
+          editor.update(true);
+          return true;
+        }
+        const spots = selectionDragCtx.tlcSpotMove.baseSpots.map((spot, index) => {
+          if (index !== selectionDragCtx.tlcSpotMove!.spotIndex) return { ...spot };
+          if (spot.rf === undefined) return { ...spot, x, y };
+          const origin = currentOptions.originFraction === undefined
+            ? currentOptions.baseline ?? 57
+            : 66 - 60 * Math.max(0, Math.min(1, currentOptions.originFraction));
+          const front = currentOptions.solventFrontFraction === undefined
+            ? currentOptions.solventFront ?? 14
+            : 6 + 60 * Math.max(0, Math.min(1, currentOptions.solventFrontFraction));
+          const rf = front === origin ? spot.rf : Math.max(0, Math.min(1, (y - origin) / (front - origin)));
+          return { ...spot, x, y, rf };
+        });
+        const nextAction = fromSimpleObjectSettings(selectionDragCtx.tlcSpotMove.id, {
+          diagramOptions: { ...currentOptions, spots },
+        });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
+      if (selectionDragCtx.tlcGuideMove) {
+        const move = selectionDragCtx.tlcGuideMove;
+        const position = CoordinateTransformation.pageToModel(event, rnd);
+        const normalizedY = Math.max(6, Math.min(66, ((position.y - move.top) / move.height) * 70));
+        const currentOptions = rnd.ctab.molecule.simpleObjects.get(move.id)?.diagramOptions ?? {};
+        const patch = move.guide === 'origin'
+          ? { originFraction: Math.max(0, Math.min(1, (66 - normalizedY) / 60)) }
+          : { solventFrontFraction: Math.max(0, Math.min(1, (normalizedY - 6) / 60)) };
+        const nextAction = fromSimpleObjectSettings(move.id, { diagramOptions: { ...currentOptions, ...patch } });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
+      if (selectionDragCtx.chromatogramPeakMove) {
+        const move = selectionDragCtx.chromatogramPeakMove;
+        const coordinates = getChromatogramPeakCoordinates(move, CoordinateTransformation.pageToModel(event, rnd));
+        if (!coordinates) return true;
+        const item = rnd.ctab.molecule.simpleObjects.get(move.id);
+        const currentOptions = item?.diagramOptions ?? {};
+        const peaks = move.basePeaks.map((peak, index) => index === move.peakIndex
+          ? { ...peak, x: coordinates.x, height: coordinates.height }
+          : { ...peak });
+        const nextAction = fromSimpleObjectSettings(move.id, {
+          diagramOptions: { ...currentOptions, peaks },
+        });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
+      if (selectionDragCtx.chromatogramBaselineMove) {
+        const move = selectionDragCtx.chromatogramBaselineMove;
+        const position = CoordinateTransformation.pageToModel(event, rnd);
+        const baseline = Math.max(8, Math.min(90, ((position.y - move.top) / move.height) * 70));
+        const item = rnd.ctab.molecule.simpleObjects.get(move.id);
+        const currentOptions = item?.diagramOptions ?? {};
+        const nextAction = fromSimpleObjectSettings(move.id, { diagramOptions: { ...currentOptions, baseline } });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
+      if (selectionDragCtx.gelBandMove) {
+        const move = selectionDragCtx.gelBandMove;
+        const coordinates = getGelBandCoordinates(move, CoordinateTransformation.pageToModel(event, rnd));
+        if (!coordinates) return true;
+        const item = rnd.ctab.molecule.simpleObjects.get(move.id);
+        const currentOptions = item?.diagramOptions ?? {};
+        const bands = move.baseBands.map((band, index) => index === move.bandIndex
+          ? { ...band, y: coordinates.y }
+          : { ...band });
+        const nextAction = fromSimpleObjectSettings(move.id, {
+          diagramOptions: { ...currentOptions, bands },
+        });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
+      if (selectionDragCtx.gelLaneMove) {
+        const move = selectionDragCtx.gelLaneMove;
+        if (!(move.width > 0)) return true;
+        const position = CoordinateTransformation.pageToModel(event, rnd);
+        const x = Math.max(8, Math.min(92, ((position.x - move.left) / move.width) * 100));
+        const lanes = move.baseLanes.map((lane, index) => index === move.laneIndex ? { ...lane, x } : { ...lane });
+        const item = rnd.ctab.molecule.simpleObjects.get(move.id);
+        const currentOptions = item?.diagramOptions ?? {};
+        const nextAction = fromSimpleObjectSettings(move.id, { diagramOptions: { ...currentOptions, lanes } });
+        if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+        selectionDragCtx.action = nextAction.perform(rnd.ctab);
+        editor.update(true);
+        return true;
+      }
 
       /* handle atoms */
       const shouldDisplayDegree =
@@ -299,6 +484,26 @@ class SelectTool implements Tool {
 
       /* handle simpleObjects */
       if (isSimpleObjectSelectionDragContext(selectionDragCtx)) {
+        const tableColumnResize = (selectionDragCtx as any).tableColumnResize as TableColumnResizeContext | undefined;
+        if (tableColumnResize) {
+          if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
+          const current = CoordinateTransformation.pageToModel(event, rnd);
+          const widths = tableColumnResize.baseWidths.slice();
+          const delta = ((current.x - tableColumnResize.startX) / tableColumnResize.tableWidth) * tableColumnResize.totalWeight;
+          const left = Math.max(0.1, tableColumnResize.baseWidths[tableColumnResize.column] + delta);
+          const right = Math.max(0.1, tableColumnResize.baseWidths[tableColumnResize.column + 1] - (left - tableColumnResize.baseWidths[tableColumnResize.column]));
+          widths[tableColumnResize.column] = left;
+          widths[tableColumnResize.column + 1] = right;
+          selectionDragCtx.action = fromSimpleObjectSettings(tableColumnResize.id, {
+            diagramOptions: { tableColumnWidths: widths },
+          });
+          editor.update(selectionDragCtx.action, true);
+          return true;
+        }
+        if (this.isCurveEditMode()) {
+          const item = restruct.molecule.simpleObjects.get(selectionDragCtx.item.id);
+          if (!item || !['line', 'polyline', 'bezier'].includes(item.mode)) return true;
+        }
         if (selectionDragCtx.action) selectionDragCtx.action.perform(rnd.ctab);
         const props = getResizingProps(editor, selectionDragCtx, event);
         selectionDragCtx.action = fromSimpleObjectResizing(
@@ -436,7 +641,12 @@ class SelectTool implements Tool {
     }
 
     if (isSelectionMoveDragContext(dragCtx)) {
-      if (!isMergingToMacroMolecule(this.editor, dragCtx)) {
+      if (dragCtx.tlcSpotMove || dragCtx.tlcGuideMove || dragCtx.chromatogramPeakMove || dragCtx.chromatogramBaselineMove) {
+        if (dragCtx.action && !dragCtx.action.isDummy(struct)) {
+          editor.update(dragCtx.action);
+          dragCtx.action = null;
+        }
+      } else if (!isMergingToMacroMolecule(this.editor, dragCtx)) {
         dropAndMerge(
           editor,
           dragCtx.mergeItems,
@@ -789,6 +999,220 @@ function getResizingProps(
   const current = CoordinateTransformation.pageToModel(event, editor.render);
   const diff = current.sub(dragCtx.xy0);
   return [editor.render.ctab, dragCtx.item.id, diff, current, dragCtx.item.ref];
+}
+
+interface TableColumnResizeContext {
+  id: number;
+  column: number;
+  baseWidths: number[];
+  totalWeight: number;
+  tableWidth: number;
+  startX: number;
+}
+
+function getTlcSpotMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['tlcSpotMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  const spots = item?.mode === 'diagram' && item.diagramKind === 'tlc-plate'
+    ? item.diagramOptions?.spots
+    : undefined;
+  const lanes = item?.mode === 'diagram' && item.diagramKind === 'tlc-plate' ? item.diagramOptions?.tlcLanes : undefined;
+  if (!item || (!spots?.length && !lanes?.some((lane) => lane.spots?.length)) || item.pos.length < 2) return null;
+
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  if (!(width > 0) || !(height > 0)) return null;
+
+  if (lanes !== undefined) {
+    const hit = findTlcLaneSpotAtPosition(lanes, item.diagramOptions ?? {}, { left, top, width, height }, current);
+    return hit ? { id, laneIndex: hit.laneIndex, spotIndex: hit.spotIndex, baseSpots: [], baseLanes: lanes.map((lane) => ({ ...lane, spots: lane.spots?.map((spot) => ({ ...spot })) })), left, top, width, height } : null;
+  }
+  if (!spots?.length) return null;
+  const nearestIndex = findTlcSpotAtPosition(spots, item.diagramOptions ?? {}, { left, top, width, height }, current);
+
+  return nearestIndex < 0
+    ? null
+    : {
+      id,
+      spotIndex: nearestIndex,
+      baseSpots: spots.map((spot) => ({ ...spot })),
+      left,
+      top,
+      width,
+      height,
+    };
+}
+
+function getTlcGuideMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['tlcGuideMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  if (item?.mode !== 'diagram' || item.diagramKind !== SimpleObjectDiagramKind.tlcPlate || item.pos.length < 2) return null;
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  if (!(width > 0) || !(height > 0)) return null;
+  const options = item.diagramOptions ?? {};
+  const origin = options.originFraction === undefined ? options.baseline ?? 57 : 66 - 60 * Math.max(0, Math.min(1, options.originFraction));
+  const front = options.solventFrontFraction === undefined ? options.solventFront ?? 14 : 6 + 60 * Math.max(0, Math.min(1, options.solventFrontFraction));
+  const normalizedX = ((current.x - left) / width) * 100;
+  const normalizedY = ((current.y - top) / height) * 70;
+  if (normalizedX < 8 || normalizedX > 92) return null;
+  const tolerance = 1.3;
+  if (Math.abs(normalizedY - origin) <= tolerance) return { id, guide: 'origin', left, top, width, height };
+  if (Math.abs(normalizedY - front) <= tolerance) return { id, guide: 'solventFront', left, top, width, height };
+  return null;
+}
+
+function getChromatogramPeakMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['chromatogramPeakMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  const peaks = item?.mode === SimpleObjectMode.diagram && item.diagramKind === SimpleObjectDiagramKind.chromatogram
+    ? item.diagramOptions?.peaks
+    : undefined;
+  if (!item || !peaks?.length || item.pos.length < 2) return null;
+
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  if (!(width > 0) || !(height > 0)) return null;
+
+  const peakIndex = peaks.reduce((nearest, peak, index) => {
+    const centerX = left + width * peak.x / 100;
+    const centerY = top + height * peak.height / 70;
+    const distance = Math.hypot(current.x - centerX, current.y - centerY);
+    return distance < nearest.distance ? { index, distance } : nearest;
+  }, { index: -1, distance: 0.35 });
+  return peakIndex.index < 0
+    ? null
+    : {
+      id,
+      peakIndex: peakIndex.index,
+      basePeaks: peaks.map((peak) => ({ ...peak })),
+      left,
+      top,
+      width,
+      height,
+      baseline: item.diagramOptions?.baseline ?? 60,
+    };
+}
+
+function getChromatogramBaselineMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['chromatogramBaselineMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  if (item?.mode !== SimpleObjectMode.diagram || item.diagramKind !== SimpleObjectDiagramKind.chromatogram || item.pos.length < 2) return null;
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  const baseline = item.diagramOptions?.baseline ?? 60;
+  if (!(width > 0) || !(height > 0)) return null;
+  const baselineY = top + height * baseline / 70;
+  const xRatio = (current.x - left) / width * 100;
+  const distance = Math.abs(current.y - baselineY) / Math.max(height * 2.5 / 70, 0.2);
+  if (xRatio < 12 || xRatio > 92 || distance > 1.15) return null;
+  return { id, baseBaseline: baseline, left, top, width, height };
+}
+
+function getGelBandMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['gelBandMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  const bands = item?.mode === SimpleObjectMode.diagram && item.diagramKind === SimpleObjectDiagramKind.gelPlate
+    ? item.diagramOptions?.bands
+    : undefined;
+  if (!item || !bands?.length || item.pos.length < 2) return null;
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  if (!(width > 0) || !(height > 0)) return null;
+  const lanes = item.diagramOptions?.lanes ?? [];
+  const bandIndex = findGelBandAtPosition(bands, lanes, { left, top, width, height }, current);
+  return bandIndex < 0
+    ? null
+    : { id, bandIndex, baseBands: bands.map((band) => ({ ...band })), left, top, width, height };
+}
+
+function getGelLaneMoveContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): NonNullable<SimpleObjectSelectionDragContext['gelLaneMove']> | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  if (item?.mode !== SimpleObjectMode.diagram || item.diagramKind !== SimpleObjectDiagramKind.gelPlate || item.pos.length < 2) return null;
+  const lanes = item.diagramOptions?.lanes;
+  if (!lanes?.length) return null;
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  const top = Math.min(item.pos[0].y, item.pos[1].y);
+  const width = Math.abs(item.pos[1].x - item.pos[0].x);
+  const height = Math.abs(item.pos[1].y - item.pos[0].y);
+  if (!(width > 0) || !(height > 0)) return null;
+  const normalizedY = ((current.y - top) / height) * 70;
+  if (normalizedY < 18 || normalizedY > 64) return null;
+  const nearest = lanes.reduce((candidate, lane, index) => {
+    const distance = Math.abs(current.x - (left + width * lane.x / 100));
+    return distance < candidate.distance ? { index, distance } : candidate;
+  }, { index: -1, distance: Math.max(0.45, width * 0.06) });
+  return nearest.index < 0
+    ? null
+    : { id, laneIndex: nearest.index, baseLanes: lanes.map((lane) => ({ ...lane })), left, top, width, height };
+}
+
+function getChromatogramPeakCoordinates(
+  box: NonNullable<SimpleObjectSelectionDragContext['chromatogramPeakMove']>,
+  position: Vec2,
+): { x: number; height: number } | null {
+  if (!(box.width > 0) || !(box.height > 0)) return null;
+  return {
+    x: Math.max(12, Math.min(92, ((position.x - box.left) / box.width) * 100)),
+    height: Math.max(8, Math.min(box.baseline - 2, ((position.y - box.top) / box.height) * 70)),
+  };
+}
+
+function getTableColumnResizeContext(
+  restruct: ReStruct,
+  id: number,
+  current: Vec2,
+): TableColumnResizeContext | null {
+  const item = restruct.molecule.simpleObjects.get(id);
+  if (!item || item.mode !== 'diagram' || item.diagramKind !== 'table' || item.pos.length < 2) return null;
+  const columns = Math.max(1, Math.min(12, Math.round(item.diagramOptions?.tableColumns ?? 4)));
+  if (columns < 2) return null;
+  const baseWidths = Array.from({ length: columns }, (_value, index) => {
+    const width = item.diagramOptions?.tableColumnWidths?.[index];
+    return typeof width === 'number' && width > 0 ? width : 1;
+  });
+  const totalWeight = baseWidths.reduce((sum, width) => sum + width, 0);
+  const tableWidth = Math.abs(item.pos[1].x - item.pos[0].x);
+  if (!(tableWidth > 0) || !(totalWeight > 0)) return null;
+  const left = Math.min(item.pos[0].x, item.pos[1].x);
+  let cumulative = 0;
+  for (let column = 0; column < columns - 1; column += 1) {
+    cumulative += baseWidths[column] / totalWeight;
+    const boundaryX = left + tableWidth * (0.0435 + cumulative * 0.913);
+    if (Math.abs(current.x - boundaryX) <= Math.max(0.45, tableWidth * 0.018)) {
+      return { id, column, baseWidths, totalWeight, tableWidth: tableWidth * 0.913, startX: current.x };
+    }
+  }
+  return null;
 }
 
 export default SelectTool;

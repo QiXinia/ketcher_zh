@@ -43,6 +43,7 @@ import {
   fromBioShapeAddition,
   fromBondAddition,
   fromDiagramAddition,
+  fromSymbolAddition,
   fromSelectedBondIndicatorVisibility,
   fromDescriptorsAlign,
   fromMultipleMove,
@@ -142,6 +143,8 @@ import {
   SimpleObjectSettings,
   SimpleObjectZOrderCommand,
   SimpleObjectNudgeDirection,
+  SimpleObjectMode,
+  SimpleObjectDiagramKind,
   SIMPLE_OBJECT_NUDGE_STEP,
   expandSimpleObjectGroupSelection,
   validateSimpleObjectSettings,
@@ -695,6 +698,9 @@ class Editor implements KetcherEditor {
 
     const action = fromMultipleMove(structure, structureToMove, shiftVector);
     this.update(action, true);
+    // Centering moves the model without adding history. Refresh half-bond
+    // geometry as well so hit testing follows the newly drawn structure.
+    this.render.update(true);
   }
 
   public centerViewportAccordingToStruct(struct: Struct = this.struct()) {
@@ -3438,7 +3444,7 @@ class Editor implements KetcherEditor {
     return newObjectId;
   }
 
-  addDiagram(kind: string): number {
+  addDiagram(kind: string, options: { variant?: string } = {}): number {
     const catalogEntry = DIAGRAM_CATALOG.find((entry) => entry.id === kind);
     if (!catalogEntry) {
       throw new Error(
@@ -3462,7 +3468,7 @@ class Editor implements KetcherEditor {
       new Vec2(center.x + width / 2, center.y + height / 2),
     ];
 
-    const action = fromDiagramAddition(pos, catalogEntry.id);
+    const action = fromDiagramAddition(pos, catalogEntry.id, options);
     const inverseAction = action.perform(this.render.ctab);
     const newObjectId =
       action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
@@ -3475,6 +3481,35 @@ class Editor implements KetcherEditor {
     this.render.update(true, null);
     this.rotateController.rerender();
     return newObjectId;
+  }
+
+  private addSymbolAtCanvas(symbol: string, canvasPosition: Vec2): number {
+    const allowed = ['circle-plus', 'plus', 'radical-cation', 'electron-pair', 'electron-pushing', 'h-dot', 'attachment-diamond', 'polymer-attachment', 'circle-minus', 'minus', 'radical-anion', 'radical', 'radical-pushing', 'h-dash', 'attachment-star', 'attachment-wavy'];
+    if (!allowed.includes(symbol)) throw new Error(`未知的化学符号 "${symbol}"`);
+    const center = Scale.canvasToModel(canvasPosition, this.render.options);
+    const pos = [new Vec2(center.x - 2, center.y - 2), new Vec2(center.x + 2, center.y + 2)];
+    const action = fromSymbolAddition(pos, symbol as any);
+    const inverseAction = action.perform(this.render.ctab);
+    const newObjectId = action.operations[0]?.data?.id ?? inverseAction.operations[0]?.data?.id;
+    if (!Number.isInteger(newObjectId)) throw new Error('化学符号创建失败');
+    this.update(inverseAction);
+    this.selection({ simpleObjects: [newObjectId] });
+    this.render.update(true, null);
+    this.rotateController.rerender();
+    return newObjectId;
+  }
+
+  addSymbol(symbol: string): number {
+    const viewBoxCenter = new Vec2(this.render.viewBox.minX + this.render.viewBox.width / 2, this.render.viewBox.minY + this.render.viewBox.height / 2);
+    return this.addSymbolAtCanvas(symbol, viewBoxCenter);
+  }
+
+  addSymbolAtView(symbol: string, viewPosition: { x: number; y: number }): number {
+    if (!Number.isFinite(viewPosition?.x) || !Number.isFinite(viewPosition?.y)) {
+      throw new Error('化学符号落点无效');
+    }
+    const canvasPosition = CoordinateTransformation.viewToCanvas(new Vec2(viewPosition.x, viewPosition.y), this.render);
+    return this.addSymbolAtCanvas(symbol, canvasPosition);
   }
 
   /** Inserts one frame preset (see `FRAME_CATALOG`) at the viewport center. */
@@ -3736,6 +3771,105 @@ class Editor implements KetcherEditor {
       this.rotateController.rerender();
     }
     return changedCount;
+  }
+
+  updateSelectedDiagramOptions(patch: import('domain/entities/simpleObject').SimpleObjectDiagramOptions): number {
+    const ids = this.selectedSimpleObjectIds();
+    if (!ids.length) throw new Error('请先选择一个或多个图表对象');
+    const action = new Action();
+    ids.forEach((id) => {
+      const item = this.render.ctab.molecule.simpleObjects.get(id);
+      if (!item || item.mode !== SimpleObjectMode.diagram) return;
+      action.mergeWith(fromSimpleObjectSettings(id, {
+        diagramOptions: { ...item.diagramOptions, ...patch },
+      }));
+    });
+    const inverseAction = action.perform(this.render.ctab);
+    const changedCount = inverseAction.operations.filter((operation) => !operation.isDummy(this.render.ctab)).length;
+    if (changedCount) { this.update(inverseAction); this.render.update(true, null); }
+    return changedCount;
+  }
+
+  resizeSelectedTableColumn(column: number, width: number): number {
+    if (!Number.isInteger(column) || column < 0) throw new Error('表格列索引无效');
+    if (!Number.isFinite(width) || width <= 0) throw new Error('表格列宽必须为正数');
+    const item = this.selectedSimpleObjectIds()
+      .map((id) => this.render.ctab.molecule.simpleObjects.get(id))
+      .find((value) => value?.mode === SimpleObjectMode.diagram && value.diagramKind === SimpleObjectDiagramKind.table);
+    if (!item) throw new Error('请先选择一个表格对象');
+    const columns = Math.max(1, Math.min(12, Math.round(item.diagramOptions.tableColumns ?? 4)));
+    if (column >= columns) throw new Error('表格列索引超出范围');
+    const widths = Array.from({ length: columns }, (_value, index) => {
+      const current = item.diagramOptions.tableColumnWidths?.[index];
+      return typeof current === 'number' && current > 0 ? current : 1;
+    });
+    widths[column] = width;
+    return this.updateSelectedDiagramOptions({ tableColumnWidths: widths });
+  }
+
+  addTlcSpot(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.tlcPlate);
+    if (!item) throw new Error('请先选择 TLC 图表');
+    const spots = [...(item.diagramOptions.spots ?? [])];
+    const index = spots.length;
+    spots.push({ x: 18 + (index % 5) * 16, y: 28 + (index % 4) * 7, radius: 2.5, rf: 0.5 });
+    return this.updateSelectedDiagramOptions({ spots, peakCount: spots.length });
+  }
+
+  deleteTlcSpot(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.tlcPlate);
+    if (!item) throw new Error('请先选择 TLC 图表');
+    const spots = [...(item.diagramOptions.spots ?? [])];
+    if (!spots.length) return 0;
+    spots.pop();
+    return this.updateSelectedDiagramOptions({ spots, peakCount: Math.max(1, spots.length) });
+  }
+
+  addGelBand(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.gelPlate);
+    if (!item) throw new Error('请先选择凝胶图表');
+    const bands = [...(item.diagramOptions.bands ?? [])];
+    bands.push({ lane: bands.length % Math.max(1, item.diagramOptions.lanes?.length ?? item.diagramOptions.laneCount ?? 5), y: 24 + (bands.length % 6) * 6 });
+    return this.updateSelectedDiagramOptions({ bands, bandCount: bands.length });
+  }
+
+  deleteGelBand(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.gelPlate);
+    if (!item) throw new Error('请先选择凝胶图表');
+    const bands = [...(item.diagramOptions.bands ?? [])];
+    if (!bands.length) return 0;
+    bands.pop();
+    return this.updateSelectedDiagramOptions({ bands, bandCount: Math.max(1, bands.length) });
+  }
+
+  duplicateGelLane(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.gelPlate);
+    if (!item) throw new Error('请先选择凝胶图表');
+    const lanes = [...(item.diagramOptions.lanes ?? [])];
+    const laneCount = lanes.length || item.diagramOptions.laneCount || 5;
+    if (!lanes.length) for (let index = 0; index < laneCount; index += 1) lanes.push({ x: 16 + index * (64 / Math.max(1, laneCount - 1)) });
+    if (lanes.length >= 16) return 0;
+    const last = lanes[lanes.length - 1];
+    lanes.push({ x: Math.min(94, last.x + 8), label: last.label });
+    return this.updateSelectedDiagramOptions({ lanes, laneCount: lanes.length });
+  }
+
+  addChromatogramPeak(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.chromatogram);
+    if (!item) throw new Error('请先选择色谱图表');
+    const peaks = [...(item.diagramOptions.peaks ?? [])];
+    const index = peaks.length;
+    peaks.push({ x: 20 + (index % 6) * 13, height: 24 + (index % 5) * 7, width: 3 });
+    return this.updateSelectedDiagramOptions({ peaks, peakCount: peaks.length });
+  }
+
+  deleteChromatogramPeak(): number {
+    const item = this.selectedSimpleObjectIds().map((id) => this.render.ctab.molecule.simpleObjects.get(id)).find((value) => value?.diagramKind === SimpleObjectDiagramKind.chromatogram);
+    if (!item) throw new Error('请先选择色谱图表');
+    const peaks = [...(item.diagramOptions.peaks ?? [])];
+    if (!peaks.length) return 0;
+    peaks.pop();
+    return this.updateSelectedDiagramOptions({ peaks, peakCount: Math.max(1, peaks.length) });
   }
 
   /** Groups the selected simple objects under one shared id. */

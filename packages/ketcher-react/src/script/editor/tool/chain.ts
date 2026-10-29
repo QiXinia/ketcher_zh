@@ -37,9 +37,11 @@ import { isBondingWithMacroMolecule } from './helper/isMacroMolecule';
 class ChainTool implements Tool {
   private readonly editor: Editor;
   private dragCtx: any;
+  private readonly pattern: 'snaking' | 'acyclic';
 
-  constructor(editor) {
+  constructor(editor, options: { chainPattern?: 'snaking' | 'acyclic' } = {}) {
     this.editor = editor;
+    this.pattern = options.chainPattern === 'acyclic' ? 'acyclic' : 'snaking';
     this.editor.selection(null);
   }
 
@@ -189,6 +191,7 @@ class ChainTool implements Tool {
           angle,
           sectCount,
           dragCtx.item ? dragCtx.item.id : null,
+          this.pattern,
         );
 
         editor.event.message.dispatch({

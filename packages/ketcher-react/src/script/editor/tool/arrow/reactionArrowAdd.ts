@@ -38,6 +38,8 @@ export class ReactionArrowAddTool implements ArrowAddTool {
   constructor(
     private readonly editor: Editor,
     private readonly mode: RxnArrowMode,
+    private readonly lineWidth?: number,
+    private readonly lineStyle?: 'solid' | 'dashed',
   ) {}
 
   private get render() {
@@ -65,6 +67,8 @@ export class ReactionArrowAddTool implements ArrowAddTool {
         this.reStruct,
         [this.dragCtx.p0, this.dragCtx.p0],
         this.mode,
+        this.lineWidth,
+        this.lineStyle,
       );
       // TODO: need to rework  actions/operations logic
       this.dragCtx = {
@@ -130,7 +134,7 @@ export class ReactionArrowAddTool implements ArrowAddTool {
     );
     return {
       ...dragContext,
-      action: fromArrowAddition(this.reStruct, [p0, p1], this.mode),
+      action: fromArrowAddition(this.reStruct, [p0, p1], this.mode, this.lineWidth, this.lineStyle),
     };
   }
 
@@ -140,7 +144,7 @@ export class ReactionArrowAddTool implements ArrowAddTool {
 
     if (!ci) {
       const pos = [p0, this.getArrowWithMinimalLengthEnd(p0, null)];
-      this.editor.update(fromArrowAddition(this.reStruct, pos, this.mode));
+      this.editor.update(fromArrowAddition(this.reStruct, pos, this.mode, this.lineWidth, this.lineStyle));
     }
   }
 

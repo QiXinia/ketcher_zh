@@ -23,6 +23,8 @@ import {
   IMAGE_KEY,
   MULTITAIL_ARROW_KEY,
   FunctionalGroup,
+  SimpleObjectDiagramKind,
+  SimpleObjectMode,
 } from 'ketcher-core';
 import type { ClosestItem, ClosestItemWithMap } from './closest.types';
 
@@ -113,6 +115,109 @@ function findClosestSimpleObject(restruct: ReStruct, pos: Vec2) {
   let ret: ClosestReturnType = null;
 
   restruct.simpleObjects.forEach((simpleObject, id) => {
+    const modelObject = restruct.molecule.simpleObjects.get(id);
+    if (modelObject?.mode === SimpleObjectMode.diagram && modelObject.diagramKind === SimpleObjectDiagramKind.chromatogram && modelObject.pos.length >= 2) {
+      const [first, second] = modelObject.pos;
+      const left = Math.min(first.x, second.x);
+      const top = Math.min(first.y, second.y);
+      const width = Math.abs(second.x - first.x);
+      const height = Math.abs(second.y - first.y);
+      if (width > 0 && height > 0) {
+        (modelObject.diagramOptions?.peaks ?? []).forEach((peak) => {
+          const center = new Vec2(left + width * peak.x / 100, top + height * peak.height / 70);
+          const distance = Vec2.dist(pos, center);
+          if (distance <= 0.35 && distance < minDist) {
+            minDist = distance;
+            ret = { id, dist: distance };
+          }
+        });
+      }
+      const baseline = modelObject.diagramOptions?.baseline ?? 60;
+      const baselineY = top + height * baseline / 70;
+      const xRatio = (pos.x - left) / width * 100;
+      const distance = Math.abs(pos.y - baselineY) / Math.max(height * 2.5 / 70, 0.2);
+      if (xRatio >= 12 && xRatio <= 92 && distance <= 1.15 && distance < minDist) {
+        minDist = distance;
+        ret = { id, dist: distance };
+      }
+    }
+    if (modelObject?.mode === SimpleObjectMode.diagram && modelObject.diagramKind === SimpleObjectDiagramKind.tlcPlate && modelObject.pos.length >= 2) {
+      const [first, second] = modelObject.pos;
+      const left = Math.min(first.x, second.x);
+      const top = Math.min(first.y, second.y);
+      const width = Math.abs(second.x - first.x);
+      const height = Math.abs(second.y - first.y);
+      const options = modelObject.diagramOptions ?? {};
+      const origin = options.originFraction === undefined
+        ? options.baseline ?? 57
+        : 66 - 60 * Math.max(0, Math.min(1, options.originFraction));
+      const front = options.solventFrontFraction === undefined
+        ? options.solventFront ?? 14
+        : 6 + 60 * Math.max(0, Math.min(1, options.solventFrontFraction));
+      if (width > 0 && height > 0) {
+        const laneSpots = (options.tlcLanes ?? []).flatMap((lane) => (lane.spots ?? []).map((spot) => ({
+          ...spot, x: lane.x + (spot.x ?? 0),
+        })));
+        const spots = options.tlcLanes !== undefined ? laneSpots : options.spots ?? [];
+        spots.forEach((spot) => {
+          const spotY = spot.rf === undefined ? spot.y : origin + (front - origin) * spot.rf;
+          const center = new Vec2(left + width * spot.x / 100, top + height * spotY / 70);
+          const rx = Math.max(0.3, width * ((spot.width ?? (spot.radius ?? 2.5) * 2) / 2) / 100 + 0.12);
+          const ry = Math.max(0.3, height * ((spot.height ?? (spot.radius ?? 2.5) * 2) / 2) / 70 + 0.12);
+          const normalizedDistance = Math.hypot((pos.x - center.x) / rx, (pos.y - center.y) / ry);
+          if (normalizedDistance <= 1.15 && normalizedDistance < minDist) {
+            minDist = normalizedDistance;
+            ret = { id, dist: normalizedDistance };
+          }
+        });
+        // TLC reference guides are interactive handles as well as visual aids.
+        // Keep the hit region narrow enough that nearby spots still win.
+        const xRatio = (pos.x - left) / width * 100;
+        if (xRatio >= 8 && xRatio <= 94) {
+          const guideTolerance = Math.max(height * 2.5 / 70, 0.2);
+          const originDistance = Math.abs(pos.y - (top + height * origin / 70)) / guideTolerance;
+          if (originDistance <= 1.15 && originDistance < minDist) {
+            minDist = originDistance;
+            ret = { id, dist: originDistance };
+          }
+          const frontDistance = Math.abs(pos.y - (top + height * front / 70)) / guideTolerance;
+          if (frontDistance <= 1.15 && frontDistance < minDist) {
+            minDist = frontDistance;
+            ret = { id, dist: frontDistance };
+          }
+        }
+      }
+    }
+    if (modelObject?.mode === SimpleObjectMode.diagram && modelObject.diagramKind === SimpleObjectDiagramKind.gelPlate && modelObject.pos.length >= 2) {
+      const [first, second] = modelObject.pos;
+      const left = Math.min(first.x, second.x);
+      const top = Math.min(first.y, second.y);
+      const width = Math.abs(second.x - first.x);
+      const height = Math.abs(second.y - first.y);
+      const lanes = modelObject.diagramOptions?.lanes ?? [];
+      (modelObject.diagramOptions?.bands ?? []).forEach((band) => {
+        const laneX = lanes[band.lane]?.x ?? 50;
+        const center = new Vec2(left + width * laneX / 100, top + height * band.y / 70);
+        const rx = Math.max(0.35, width * (band.width ?? 12) / 200);
+        const ry = Math.max(0.2, height * (band.height ?? 2.5) / 140);
+        const distance = Math.hypot((pos.x - center.x) / rx, (pos.y - center.y) / ry);
+        if (distance <= 1.15 && distance < minDist) {
+          minDist = distance;
+          ret = { id, dist: distance };
+        }
+      });
+      lanes.forEach((lane) => {
+        const laneX = left + width * lane.x / 100;
+        const normalizedY = ((pos.y - top) / height) * 70;
+        if (normalizedY < 18 || normalizedY > 64) return;
+        const distance = Math.abs(pos.x - laneX) / Math.max(width * 0.06, 0.35);
+        if (distance <= 1.15 && distance < minDist) {
+          minDist = distance;
+          ret = { id, dist: distance };
+        }
+      });
+    }
+
     const dist = simpleObject.calcDistance(
       pos,
       restruct.render.options.microModeScale,
