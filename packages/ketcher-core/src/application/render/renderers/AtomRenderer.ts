@@ -4,7 +4,7 @@ import { type Atom, AtomRadical } from 'domain/entities/CoreAtom';
 import { Coordinates } from 'application/editor/shared/coordinates';
 import { editorEvents } from 'application/editor/editorEvents';
 import { ketcherProvider } from 'application/ketcherProvider';
-import { AtomLabel, ElementColor, Elements } from 'domain/constants';
+import { AtomLabel, Elements, getElementColor } from 'domain/constants';
 import type { D3SvgElementSelection } from 'application/render/types';
 import { VALENCE_MAP } from 'application/render/restruct/constants';
 import { Box2Abs } from 'domain/entities/box2Abs';
@@ -393,7 +393,7 @@ export class AtomRenderer extends BaseRenderer {
   }
 
   private get labelColor() {
-    return this.atom.properties.alias ? 'black' : ElementColor[this.atom.label];
+    return this.atom.properties.alias ? 'black' : (this.atom as any).color || getElementColor(this.atom.label as any);
   }
 
   public get labelBBoxes() {

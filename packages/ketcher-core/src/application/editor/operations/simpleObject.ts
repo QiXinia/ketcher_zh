@@ -25,6 +25,8 @@ import {
   SimpleObjectBracketUsage,
   SimpleObjectFlipType,
   SimpleObjectMode,
+  type SimpleObjectDiagramOptions,
+  type SimpleObjectSymbol,
   SimpleObjectPatch,
   SimpleObjectRepeatPattern,
   SimpleObjectStyle,
@@ -61,6 +63,8 @@ interface SimpleObjectAddData {
   bioShape: SimpleObjectBioShape;
   annotations: ObjectAnnotation[];
   diagramKind: SimpleObjectDiagramKind;
+  diagramOptions: SimpleObjectDiagramOptions;
+  symbol: SimpleObjectSymbol;
   cornerRadius: number;
   shadow: boolean;
   groupId?: string;
@@ -92,11 +96,13 @@ export class SimpleObjectAdd extends Base {
     bioShape: SimpleObjectBioShape = SimpleObjectBioShape.dnaHelix,
     annotations: ObjectAnnotation[] = [],
     diagramKind: SimpleObjectDiagramKind = SimpleObjectDiagramKind.table,
+    diagramOptions: SimpleObjectDiagramOptions = {},
     cornerRadius = 0,
     shadow = false,
     groupId?: string,
     locked = false,
     zIndex?: number,
+    symbol: SimpleObjectSymbol = 'plus',
   ) {
     super(OperationType.SIMPLE_OBJECT_ADD);
     this.data = {
@@ -121,6 +127,8 @@ export class SimpleObjectAdd extends Base {
       bioShape,
       annotations,
       diagramKind,
+      diagramOptions,
+      symbol,
       cornerRadius,
       shadow,
       groupId,
@@ -149,6 +157,8 @@ export class SimpleObjectAdd extends Base {
       flipType: this.data.flipType,
       bioShape: this.data.bioShape,
       diagramKind: this.data.diagramKind,
+      diagramOptions: this.data.diagramOptions,
+      symbol: this.data.symbol,
       cornerRadius: this.data.cornerRadius,
       shadow: this.data.shadow,
       groupId: this.data.groupId,
@@ -206,6 +216,8 @@ interface SimpleObjectDeleteData {
   flipType?: SimpleObjectFlipType;
   bioShape?: SimpleObjectBioShape;
   diagramKind?: SimpleObjectDiagramKind;
+  diagramOptions?: SimpleObjectDiagramOptions;
+  symbol?: SimpleObjectSymbol;
   cornerRadius?: number;
   shadow?: boolean;
   groupId?: string;
@@ -243,6 +255,8 @@ export class SimpleObjectDelete extends Base {
       flipType: SimpleObjectFlipType.unspecified,
       bioShape: SimpleObjectBioShape.dnaHelix,
       diagramKind: SimpleObjectDiagramKind.table,
+      diagramOptions: {},
+      symbol: 'plus',
       cornerRadius: 0,
       shadow: false,
       groupId: undefined,
@@ -292,6 +306,8 @@ export class SimpleObjectDelete extends Base {
     this.data.flipType = item.flipType ?? SimpleObjectFlipType.unspecified;
     this.data.bioShape = item.bioShape ?? SimpleObjectBioShape.dnaHelix;
     this.data.diagramKind = item.diagramKind ?? SimpleObjectDiagramKind.table;
+    this.data.diagramOptions = { ...(item.diagramOptions ?? {}) };
+    this.data.symbol = item.symbol ?? 'plus';
     this.data.cornerRadius = item.cornerRadius ?? 0;
     this.data.shadow = item.shadow ?? false;
     this.data.groupId = item.groupId;
@@ -337,11 +353,13 @@ export class SimpleObjectDelete extends Base {
       this.data.bioShape,
       this.data.annotations,
       this.data.diagramKind,
+      this.data.diagramOptions,
       this.data.cornerRadius,
       this.data.shadow,
       this.data.groupId,
       this.data.locked,
       this.data.zIndex,
+      this.data.symbol,
     );
   }
 

@@ -31,6 +31,8 @@ type RxnArrowAddData = {
   pos: Array<Vec2>;
   mode: RxnArrowMode;
   height?: number;
+  lineWidth?: number;
+  lineStyle?: 'solid' | 'dashed';
   arrowId?: number;
 };
 
@@ -43,9 +45,11 @@ class RxnArrowAdd extends Base {
     id?: number,
     height?: number,
     arrowId?: number,
+    lineWidth?: number,
+    lineStyle?: 'solid' | 'dashed',
   ) {
     super(OperationType.RXN_ARROW_ADD);
-    this.data = { pos, mode, id, height, arrowId };
+    this.data = { pos, mode, id, height, arrowId, lineWidth, lineStyle };
   }
 
   execute(restruct: any): void {
@@ -53,6 +57,8 @@ class RxnArrowAdd extends Base {
     const item = new RxnArrow({
       mode: this.data.mode,
       height: this.data.height,
+      lineWidth: this.data.lineWidth,
+      lineStyle: this.data.lineStyle,
       arrowId: this.data.arrowId,
     });
 
@@ -88,6 +94,8 @@ interface RxnArrowDeleteData {
   pos?: Array<Vec2>;
   mode?: RxnArrowMode;
   height?: number;
+  lineWidth?: number;
+  lineStyle?: 'solid' | 'dashed';
   arrowId?: number;
 }
 
@@ -110,6 +118,8 @@ class RxnArrowDelete extends Base {
     this.data.pos = item.pos;
     this.data.mode = item.mode;
     this.data.height = item.height;
+    this.data.lineWidth = item.lineWidth;
+    this.data.lineStyle = item.lineStyle;
     this.data.arrowId = item.arrowId;
     this.performed = true;
 
@@ -132,6 +142,8 @@ class RxnArrowDelete extends Base {
       this.data.id,
       this.data.height,
       this.data.arrowId,
+      this.data.lineWidth,
+      this.data.lineStyle,
     );
   }
 }

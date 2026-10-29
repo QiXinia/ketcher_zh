@@ -2617,6 +2617,8 @@ export class DrawingEntitiesManager {
           entity.height,
           entity.initiallySelected,
           undefined,
+          entity.lineWidth,
+          entity.lineStyle,
           entity,
         );
       } else if (entity instanceof MultitailArrow) {
@@ -4078,6 +4080,8 @@ export class DrawingEntitiesManager {
     height?: number,
     initiallySelected?: initiallySelectedType,
     arrowId?: number,
+    lineWidth?: number,
+    lineStyle?: 'solid' | 'dashed',
     _arrow?: RxnArrow,
   ) {
     if (_arrow) {
@@ -4092,6 +4096,8 @@ export class DrawingEntitiesManager {
       position,
       height,
       DrawingEntitiesManager.normalizeInitiallySelected(initiallySelected),
+      lineWidth,
+      lineStyle,
     );
     rxnArrow.arrowId = arrowId;
     this.ensureArrowId(rxnArrow);
@@ -4107,6 +4113,8 @@ export class DrawingEntitiesManager {
     height?: number,
     initiallySelected?: initiallySelectedType,
     arrowId?: number,
+    lineWidth?: number,
+    lineStyle?: 'solid' | 'dashed',
   ) {
     const command = new Command();
     const operation = new RxnArrowAddOperation(
@@ -4117,6 +4125,8 @@ export class DrawingEntitiesManager {
           height,
           initiallySelected,
           arrowId,
+          lineWidth,
+          lineStyle,
           arrow,
         ),
       this.deleteRxnArrowModelChange.bind(this),
@@ -4139,6 +4149,8 @@ export class DrawingEntitiesManager {
           rxnArrow.height,
           rxnArrow.initiallySelected,
           rxnArrow.arrowId,
+          rxnArrow.lineWidth,
+          rxnArrow.lineStyle,
           arrow,
         ),
     );

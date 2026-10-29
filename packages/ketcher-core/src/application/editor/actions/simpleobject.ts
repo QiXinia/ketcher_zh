@@ -35,6 +35,7 @@ import {
   SimpleObjectFlipType,
   SimpleObjectFrameKind,
   SimpleObjectMode,
+  type SimpleObjectSymbol,
   SimpleObjectRepeatPattern,
   SimpleObjectSettings,
   SimpleObjectStyle,
@@ -103,6 +104,7 @@ export function fromBioShapeAddition(pos: Vec2[], shape: SimpleObjectBioShape) {
 export function fromDiagramAddition(
   pos: Vec2[],
   diagramKind: SimpleObjectDiagramKind,
+  diagramOptions: import('domain/entities/simpleObject').SimpleObjectDiagramOptions = {},
 ) {
   const action = new Action();
   action.addOp(
@@ -128,6 +130,45 @@ export function fromDiagramAddition(
       undefined,
       undefined,
       diagramKind,
+      diagramOptions,
+    ),
+  );
+  return action;
+}
+
+/** Build a ChemDraw Chemical Symbols glyph as a native simple object. */
+export function fromSymbolAddition(pos: Vec2[], symbol: SimpleObjectSymbol) {
+  const action = new Action();
+  action.addOp(
+    new SimpleObjectAdd(
+      pos,
+      SimpleObjectMode.symbol,
+      false,
+      undefined,
+      SimpleObjectStyle.plain,
+      SimpleObjectArrow.none,
+      SimpleObjectArrow.none,
+      false,
+      false,
+      SimpleObjectFill.none,
+      false,
+      SimpleObjectBracketType.bracket,
+      undefined,
+      1,
+      1,
+      SimpleObjectBracketUsage.unspecified,
+      SimpleObjectRepeatPattern.unspecified,
+      SimpleObjectFlipType.unspecified,
+      SimpleObjectBioShape.dnaHelix,
+      [],
+      SimpleObjectDiagramKind.table,
+      {},
+      0,
+      false,
+      undefined,
+      false,
+      undefined,
+      symbol,
     ),
   );
   return action;
@@ -344,6 +385,7 @@ export function fromFrameAddition(pos: Vec2[], kind: SimpleObjectFrameKind) {
       undefined,
       undefined,
       SimpleObjectDiagramKind.table,
+      {},
       spec.cornerRadius ?? 0,
       spec.shadow ?? false,
     ),

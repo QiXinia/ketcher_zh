@@ -26,9 +26,9 @@ import {
 
 import { Action } from './action';
 
-export function fromArrowAddition(restruct, pos, mode) {
+export function fromArrowAddition(restruct, pos, mode, lineWidth?: number, lineStyle?: 'solid' | 'dashed') {
   const action = new Action();
-  action.addOp(new RxnArrowAdd(pos, mode));
+  action.addOp(new RxnArrowAdd(pos, mode, undefined, undefined, undefined, lineWidth, lineStyle));
   return action.perform(restruct);
 }
 

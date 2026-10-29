@@ -22,7 +22,7 @@ import type { Struct } from 'domain/entities/struct';
 import { Box2Abs } from 'domain/entities/box2Abs';
 import { StereoFlag } from 'domain/entities/fragment';
 import { Vec2 } from 'domain/entities/vec2';
-import { ElementColor, Elements } from 'domain/constants';
+import { Elements, getElementColor } from 'domain/constants';
 import {
   LayerMap,
   StereoLabelStyleType,
@@ -1086,7 +1086,7 @@ class ReAtom extends ReObject {
         font: options.font,
         'font-size': options.fontszsubInPx,
         fill:
-          options.atomColoring && elem ? ElementColor[this.a.label] : '#000',
+          options.atomColoring && elem ? getElementColor(this.a.label as any, options.elementColors) : '#000',
       });
       if (stereoLabel) {
         // use dom element to change color of stereo label which is the first element
@@ -1620,7 +1620,7 @@ function buildLabel(
   if (label.text === atom.a.label) {
     const element = Elements.get(label.text);
     if (atomColoring && element) {
-      atom.color = ElementColor[label.text] ?? '#000';
+      atom.color = getElementColor(label.text as any, options.elementColors);
     }
   }
 

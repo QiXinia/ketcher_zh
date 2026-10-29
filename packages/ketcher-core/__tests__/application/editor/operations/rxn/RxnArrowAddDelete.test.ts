@@ -58,6 +58,22 @@ describe('RxnArrowAdd and RxnArrowDelete operations', () => {
     expect(restoredArrow?.mode).toBe(mode);
   });
 
+  it('should preserve line width when adding and deleting an arrow', () => {
+    const pos = [new Vec2(0, 0), new Vec2(5, 0)];
+    const lineWidth = 5;
+    const addOp = new RxnArrowAdd(pos, RxnArrowMode.OpenAngle, undefined, undefined, undefined, lineWidth);
+    addOp.execute(restruct);
+    const arrowId = addOp.data.id;
+    if (arrowId == null) throw new Error('Arrow id was not generated');
+    expect(restruct.molecule.rxnArrows.get(arrowId)?.lineWidth).toBe(lineWidth);
+    const deleteOp = new RxnArrowDelete(arrowId);
+    deleteOp.execute(restruct);
+    expect(deleteOp.data.lineWidth).toBe(lineWidth);
+    const invertOp = deleteOp.invert();
+    invertOp.execute(restruct);
+    expect(restruct.molecule.rxnArrows.get(arrowId)?.lineWidth).toBe(lineWidth);
+  });
+
   it('should handle non-elliptical arrow without height', () => {
     const pos = [new Vec2(0, 0), new Vec2(5, 0)];
     const mode = RxnArrowMode.OpenAngle;
@@ -76,6 +92,30 @@ describe('RxnArrowAdd and RxnArrowDelete operations', () => {
     expect(addedArrow).toBeDefined();
     expect(addedArrow?.mode).toBe(mode);
     expect(addedArrow?.height).toBeUndefined();
+  });
+
+  it('should preserve specialist arrow modes through add-delete-invert', () => {
+    const pos = [new Vec2(0, 0), new Vec2(5, 0)];
+    for (const mode of [
+      RxnArrowMode.NoGoCross, RxnArrowMode.NoGoHash, RxnArrowMode.Resonance,
+      RxnArrowMode.Rotation90CW, RxnArrowMode.Rotation90CCW, RxnArrowMode.Rotation90SingleCW, RxnArrowMode.Rotation90SingleCCW, RxnArrowMode.Rotation90TwoHeaded,
+      RxnArrowMode.Rotation120CW, RxnArrowMode.Rotation120CCW, RxnArrowMode.Rotation120SingleCW, RxnArrowMode.Rotation120SingleCCW, RxnArrowMode.Rotation120TwoHeaded,
+      RxnArrowMode.Rotation180CW, RxnArrowMode.Rotation180CCW, RxnArrowMode.Rotation180SingleCW, RxnArrowMode.Rotation180SingleCCW, RxnArrowMode.Rotation180TwoHeaded,
+      RxnArrowMode.Rotation270CW, RxnArrowMode.Rotation270CCW, RxnArrowMode.Rotation270SingleCW, RxnArrowMode.Rotation270SingleCCW, RxnArrowMode.Rotation270TwoHeaded,
+      RxnArrowMode.Rotation270EllipticalCW, RxnArrowMode.Rotation270EllipticalCCW,
+    ]) {
+      const addOp = new RxnArrowAdd(pos, mode);
+      addOp.execute(restruct);
+      const arrowId = addOp.data.id;
+      if (arrowId == null) throw new Error('Arrow id was not generated');
+      expect(restruct.molecule.rxnArrows.get(arrowId)?.mode).toBe(mode);
+      const deleteOp = new RxnArrowDelete(arrowId);
+      deleteOp.execute(restruct);
+      expect(deleteOp.data.mode).toBe(mode);
+      const invertOp = deleteOp.invert();
+      invertOp.execute(restruct);
+      expect(restruct.molecule.rxnArrows.get(arrowId)?.mode).toBe(mode);
+    }
   });
 
   it('should preserve height through add-delete-invert cycle for all elliptical types', () => {

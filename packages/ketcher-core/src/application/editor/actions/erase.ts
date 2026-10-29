@@ -106,16 +106,33 @@ function fromBondDeletion(
   return action;
 }
 
-export function fromOneBondDeletion(restruct, id) {
+export function fromOneBondDeletion(restruct, id, preserveAtoms = false) {
   const frid = restruct.molecule.getBondFragment(id);
-  let action = fromBondDeletion(restruct, id);
+  const bond = restruct.molecule.bonds.get(id);
+  let action = fromBondDeletion(
+    restruct,
+    id,
+    preserveAtoms && bond ? [bond.begin, bond.end] : [],
+  );
 
   action = fromFragmentSplit(restruct, frid).mergeWith(action);
 
   return action;
 }
 
-export function fromFragmentDeletion(restruct, rawSelection) {
+/** Delete several bonds as one undoable fragmentation gesture. */
+export function fromMultipleBondDeletion(
+  restruct,
+  ids: number[],
+  preserveAtoms = false,
+) {
+  const uniqueIds = [...new Set(ids)].filter((id) => restruct.molecule.bonds.has(id));
+  if (preserveAtoms) return fromFragmentDeletion(restruct, { bonds: uniqueIds }, true);
+  if (uniqueIds.length === 1) return fromOneBondDeletion(restruct, uniqueIds[0]);
+  return fromFragmentDeletion(restruct, { bonds: uniqueIds });
+}
+
+export function fromFragmentDeletion(restruct, rawSelection, preserveAtoms = false) {
   assert(rawSelection != null);
 
   let action = new Action();
@@ -143,6 +160,17 @@ export function fromFragmentDeletion(restruct, rawSelection) {
   selection.atoms = Array.from(new Set(selection.atoms));
   selection.bonds = Array.from(new Set(selection.bonds));
 
+  // Fragmentation removes bonds while retaining every endpoint atom. Include
+  // those endpoints in the protected set before constructing bond actions;
+  // fromBondDeletion uses the set to suppress isolated-atom cleanup.
+  if (preserveAtoms) {
+    selection.bonds.forEach((bid) => {
+      const bond = struct.bonds.get(bid);
+      if (bond) selection.atoms.push(bond.begin, bond.end);
+    });
+    selection.atoms = Array.from(new Set(selection.atoms));
+  }
+
   selection.atoms.forEach((atomId) => {
     const sgroup = struct.getGroupFromAtomId(atomId);
     if (sgroup?.isSuperatomWithoutLabel) {
@@ -162,13 +190,15 @@ export function fromFragmentDeletion(restruct, rawSelection) {
     }
   });
 
-  selection.atoms.forEach((aid) => {
-    restruct.molecule.atomGetNeighbors(aid).forEach((nei) => {
-      if (selection.bonds.indexOf(nei.bid) === -1) {
-        selection.bonds = selection.bonds.concat([nei.bid]);
-      }
+  if (!preserveAtoms) {
+    selection.atoms.forEach((aid) => {
+      restruct.molecule.atomGetNeighbors(aid).forEach((nei) => {
+        if (selection.bonds.indexOf(nei.bid) === -1) {
+          selection.bonds = selection.bonds.concat([nei.bid]);
+        }
+      });
     });
-  });
+  }
 
   const actionRemoveBonds = new Action();
   selection.bonds.forEach((bid) => {
@@ -189,7 +219,7 @@ export function fromFragmentDeletion(restruct, rawSelection) {
       atomsToRemove.push(aid);
     }
 
-    action.addOp(new AtomDelete(aid));
+    if (!preserveAtoms) action.addOp(new AtomDelete(aid));
 
     const attachmentPointsToDelete =
       restruct.molecule.getRGroupAttachmentPointsByAtomId(aid);

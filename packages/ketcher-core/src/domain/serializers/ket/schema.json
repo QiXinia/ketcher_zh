@@ -836,6 +836,14 @@
             "height": {
               "type": "number"
             },
+            "lineWidth": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 8
+            },
+            "lineStyle": {
+              "enum": ["solid", "dashed"]
+            },
             "annotations": {
               "type": "array",
               "items": { "$ref": "#/definitions/annotation" }
@@ -864,7 +872,7 @@
           "properties": {
             "mode": {
               "type": "string",
-              "enum": ["line", "rectangle", "circle", "ellipse", "polyline", "bezier", "bracket", "bio-shape", "diagram"]
+              "enum": ["line", "rectangle", "circle", "ellipse", "polyline", "bezier", "bracket", "bio-shape", "diagram", "symbol"]
             },
             "style": {
               "type": "string",
@@ -923,11 +931,59 @@
             },
             "bioShape": {
               "type": "string",
-              "enum": ["dna-helix", "rna-helix", "base-pair", "trna", "plasmid", "protein", "membrane", "cell", "virus"]
+              "enum": ["dna-helix", "rna-helix", "base-pair", "trna", "plasmid", "protein", "membrane", "cell", "virus", "nucleus", "mitochondrion", "chloroplast", "golgi", "endoplasmic-reticulum", "lysosome", "antibody", "bacterium", "beaker"]
             },
             "diagramKind": {
               "type": "string",
-              "enum": ["table", "tlc-plate", "gel-plate"]
+              "enum": ["table", "tlc-plate", "gel-plate", "chromatogram", "orbital", "fragmentation"]
+            },
+            "diagramOptions": {
+              "type": "object",
+              "properties": {
+                "variant": { "type": "string", "pattern": "^[a-z0-9-]{1,48}$" },
+                "tableRows": { "type": "integer", "minimum": 1, "maximum": 20 },
+                "tableColumns": { "type": "integer", "minimum": 1, "maximum": 12 },
+                "tableCells": { "type": "array", "maxItems": 240, "items": { "type": "string", "maxLength": 120 } },
+                "tableMerges": { "type": "array", "maxItems": 240, "items": { "type": "object", "properties": { "row": { "type": "integer", "minimum": 0, "maximum": 19 }, "column": { "type": "integer", "minimum": 0, "maximum": 11 }, "rowSpan": { "type": "integer", "minimum": 1, "maximum": 20 }, "colSpan": { "type": "integer", "minimum": 1, "maximum": 12 } }, "required": ["row", "column"], "additionalProperties": false } },
+                "tableColumnWidths": { "type": "array", "maxItems": 12, "items": { "type": "number", "exclusiveMinimum": 0 } },
+                "tableRowHeights": { "type": "array", "maxItems": 20, "items": { "type": "number", "exclusiveMinimum": 0 } },
+                "tableHeaderRows": { "type": "integer", "minimum": 0, "maximum": 20 },
+                "tableBorderStyle": { "enum": ["solid", "dashed", "double"] },
+                "baseline": { "type": "number", "minimum": 0, "maximum": 100 },
+                "solventFront": { "type": "number", "minimum": 0, "maximum": 100 },
+                "originFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+                "solventFrontFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+                "peakCount": { "type": "integer", "minimum": 1, "maximum": 64 },
+                "peaks": { "type": "array", "maxItems": 64, "items": { "type": "object", "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100 }, "height": { "type": "number", "minimum": 0, "maximum": 100 }, "width": { "type": "number", "minimum": 0.1, "maximum": 20 }, "label": { "type": "string", "maxLength": 80 } }, "required": ["x", "height"], "additionalProperties": false } },
+                "samples": { "type": "array", "maxItems": 16384, "items": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "required": ["x", "y"], "additionalProperties": false } },
+                "xRange": { "type": "object", "properties": { "min": { "type": "number" }, "max": { "type": "number" } }, "required": ["min", "max"], "additionalProperties": false },
+                "yRange": { "type": "object", "properties": { "min": { "type": "number" }, "max": { "type": "number" } }, "required": ["min", "max"], "additionalProperties": false },
+                "xUnit": { "type": "string", "maxLength": 24 },
+                "yUnit": { "type": "string", "maxLength": 24 },
+                "xScale": { "enum": ["linear", "log", "time"] },
+                "yScale": { "enum": ["linear", "log", "time"] },
+                "dataSource": { "type": "string", "maxLength": 160 },
+                "laneCount": { "type": "integer", "minimum": 1, "maximum": 16 },
+                "bandCount": { "type": "integer", "minimum": 1, "maximum": 128 },
+                "showAxes": { "type": "boolean" },
+                "showBorders": { "type": "boolean" },
+                "showOrigin": { "type": "boolean" },
+                "showSolventFront": { "type": "boolean" },
+                "showSideTicks": { "type": "boolean" },
+                "showLaneLabels": { "type": "boolean" },
+                "transparent": { "type": "boolean" },
+                "spotStyle": { "enum": ["filled", "hollow", "dashed", "bold", "doubled"] },
+                "bandStyle": { "enum": ["filled", "hollow", "dashed", "bold", "doubled"] },
+                "spots": { "type": "array", "maxItems": 64, "items": { "type": "object", "properties": { "x": { "type": "number", "minimum": 0, "maximum": 100 }, "y": { "type": "number", "minimum": 0, "maximum": 100 }, "radius": { "type": "number", "minimum": 0.1, "maximum": 20 }, "rf": { "type": "number", "minimum": 0, "maximum": 1 }, "width": { "type": "number", "minimum": 0.1, "maximum": 20 }, "height": { "type": "number", "minimum": 0.1, "maximum": 20 }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "style": { "enum": ["filled", "hollow", "dashed", "bold"] }, "showRf": { "type": "boolean" } }, "required": ["x", "y"], "additionalProperties": false } },
+                "lanes": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "x": { "type": "number", "minimum": 8.5, "maximum": 91.5 }, "label": { "type": "string", "maxLength": 80 } }, "required": ["x"], "additionalProperties": false } },
+                "tlcLanes": { "type": "array", "maxItems": 16, "items": { "type": "object", "properties": { "x": { "type": "number", "minimum": 8, "maximum": 92 }, "label": { "type": "string", "maxLength": 80 }, "spots": { "type": "array", "maxItems": 64, "items": { "type": "object", "properties": { "x": { "type": "number", "minimum": -12, "maximum": 12 }, "y": { "type": "number", "minimum": 6, "maximum": 66 }, "radius": { "type": "number", "minimum": 0.1, "maximum": 10 }, "rf": { "type": "number", "minimum": 0, "maximum": 1 }, "width": { "type": "number", "minimum": 0.1, "maximum": 20 }, "height": { "type": "number", "minimum": 0.1, "maximum": 20 }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "style": { "enum": ["filled", "hollow", "dashed", "bold"] }, "showRf": { "type": "boolean" } }, "required": ["y"], "additionalProperties": false } } }, "required": ["x"], "additionalProperties": false } },
+                "bands": { "type": "array", "maxItems": 128, "items": { "type": "object", "properties": { "lane": { "type": "integer", "minimum": 0, "maximum": 7 }, "y": { "type": "number", "minimum": 18, "maximum": 64 }, "width": { "type": "number", "minimum": 0.1, "maximum": 20 }, "height": { "type": "number", "minimum": 0.1, "maximum": 10 }, "label": { "type": "string", "maxLength": 80 } }, "required": ["lane", "y"], "additionalProperties": false } }
+              },
+              "additionalProperties": false
+            },
+            "symbol": {
+              "type": "string",
+              "enum": ["circle-plus", "plus", "radical-cation", "double-radical", "electron-pair", "electron-pushing", "h-dot", "attachment-diamond", "polymer-attachment", "circle-minus", "minus", "radical-anion", "radical", "radical-pushing", "h-dash", "attachment-star", "attachment-wavy"]
             },
             "groupId": {
               "type": "string"

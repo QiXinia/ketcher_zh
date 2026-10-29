@@ -28,6 +28,67 @@ import { KetcherLogger, toFixed } from 'utilities';
 import { UnbalancedEquilibriumLargeFilledHalfBowArrowRenderer } from 'application/render/renderers/RxnArrowPathRenderer/UnbalancedEquilibriumLargeFilledHalfBowArrowRenderer';
 import svgPath from 'svgpath';
 
+function prepareOneSidedPath(start: Vec2, length: number, angle: number, side: 'left' | 'right') {
+  const macroModeScale = provideEditorSettings().macroModeScale;
+  const headLength = 7 * macroModeScale;
+  const headWidth = 5 * macroModeScale;
+  const endX = start.x + length;
+  const tipX = side === 'right' ? endX : start.x;
+  const baseX = side === 'right' ? endX - headLength : start.x + headLength;
+  const path = side === 'right'
+    ? `M${start.x},${start.y}L${endX},${start.y}M${tipX},${start.y}L${baseX},${start.y - headWidth}M${tipX},${start.y}L${baseX},${start.y + headWidth}`
+    : `M${start.x},${start.y}L${endX},${start.y}M${tipX},${start.y}L${baseX},${start.y - headWidth}M${tipX},${start.y}L${baseX},${start.y + headWidth}`;
+  return [{ d: svgPath(path).rotate(angle, start.x, start.y).toString(), attrs: {} }];
+}
+
+function prepareNoGoPath(start: Vec2, length: number, angle: number, kind: 'cross' | 'hash') {
+  const scale = provideEditorSettings().macroModeScale;
+  const x = start.x + length;
+  const size = 6 * scale;
+  const path = kind === 'cross'
+    ? `M${x - size},${start.y - size}L${x + size},${start.y + size}M${x - size},${start.y + size}L${x + size},${start.y - size}`
+    : `M${x - size},${start.y - size}L${x + size},${start.y - size}M${x - size},${start.y}L${x + size},${start.y}M${x - size},${start.y + size}L${x + size},${start.y + size}`;
+  return [{ d: svgPath(path).rotate(angle, start.x, start.y).toString(), attrs: {} }];
+}
+
+function prepareResonancePath(start: Vec2, length: number, angle: number) {
+  const scale = provideEditorSettings().macroModeScale;
+  const offset = 4 * scale;
+  const headLength = 7 * scale;
+  const headWidth = 4 * scale;
+  const endX = start.x + length;
+  const path = [
+    `M${start.x},${start.y - offset}L${endX},${start.y - offset}`,
+    `M${endX},${start.y - offset}L${endX - headLength},${start.y - offset - headWidth}`,
+    `M${endX},${start.y - offset}L${endX - headLength},${start.y - offset + headWidth}`,
+    `M${endX},${start.y + offset}L${start.x},${start.y + offset}`,
+    `M${start.x},${start.y + offset}L${start.x + headLength},${start.y + offset - headWidth}`,
+    `M${start.x},${start.y + offset}L${start.x + headLength},${start.y + offset + headWidth}`,
+  ].join('');
+  return [{ d: svgPath(path).rotate(angle, start.x, start.y).toString(), attrs: {} }];
+}
+
+function prepareRotationPath(start: Vec2, length: number, angle: number, degrees: number, clockwise: boolean, topology: 'normal' | 'single' | 'two', elliptical = false) {
+  const scale = provideEditorSettings().macroModeScale;
+  const headLength = 7 * scale;
+  const headWidth = 5 * scale;
+  const theta = (degrees * Math.PI) / 180;
+  const radius = Math.max(length / 2, length / (2 * Math.sin(theta / 2)));
+  const bulge = elliptical ? radius * 0.62 : Math.sqrt(Math.max(0, radius * radius - (length * length) / 4));
+  // Bulge controls the arc radius; the direction is encoded by sweep.
+  const sweep = clockwise ? 1 : 0;
+  const large = degrees > 180 ? 1 : 0;
+  const endX = start.x + length;
+  const pathParts = [`M${start.x},${start.y}A${radius},${Math.max(1, bulge)} 0 ${large} ${sweep} ${endX},${start.y}`];
+  const addHead = (x: number, y: number, direction: number) => {
+    pathParts.push(`M${x},${y}L${x - direction * headLength},${y - headWidth}M${x},${y}L${x - direction * headLength},${y + headWidth}`);
+  };
+  addHead(endX, start.y, clockwise ? 1 : -1);
+  if (topology === 'two') addHead(start.x, start.y, clockwise ? -1 : 1);
+  const transformedPath = svgPath(pathParts.join('')).rotate(angle, start.x, start.y).toString();
+  return [{ d: transformedPath, attrs: {} }];
+}
+
 const ARROW_STROKE_WIDTH = 2;
 
 export class RxnArrowRenderer extends BaseRenderer {
@@ -90,6 +151,43 @@ export class RxnArrowRenderer extends BaseRenderer {
           angle,
         );
         break;
+      case RxnArrowMode.OneSidedLeft:
+        paths = prepareOneSidedPath(startPosition, length, angle, 'left');
+        break;
+      case RxnArrowMode.OneSidedRight:
+        paths = prepareOneSidedPath(startPosition, length, angle, 'right');
+        break;
+      case RxnArrowMode.NoGoCross:
+        paths = prepareNoGoPath(startPosition, length, angle, 'cross');
+        break;
+      case RxnArrowMode.NoGoHash:
+        paths = prepareNoGoPath(startPosition, length, angle, 'hash');
+        break;
+      case RxnArrowMode.Resonance:
+        paths = prepareResonancePath(startPosition, length, angle);
+        break;
+      case RxnArrowMode.Rotation90CW: paths = prepareRotationPath(startPosition, length, angle, 90, true, 'normal'); break;
+      case RxnArrowMode.Rotation90CCW: paths = prepareRotationPath(startPosition, length, angle, 90, false, 'normal'); break;
+      case RxnArrowMode.Rotation90SingleCW: paths = prepareRotationPath(startPosition, length, angle, 90, true, 'single'); break;
+      case RxnArrowMode.Rotation90SingleCCW: paths = prepareRotationPath(startPosition, length, angle, 90, false, 'single'); break;
+      case RxnArrowMode.Rotation90TwoHeaded: paths = prepareRotationPath(startPosition, length, angle, 90, true, 'two'); break;
+      case RxnArrowMode.Rotation120CW: paths = prepareRotationPath(startPosition, length, angle, 120, true, 'normal'); break;
+      case RxnArrowMode.Rotation120CCW: paths = prepareRotationPath(startPosition, length, angle, 120, false, 'normal'); break;
+      case RxnArrowMode.Rotation120SingleCW: paths = prepareRotationPath(startPosition, length, angle, 120, true, 'single'); break;
+      case RxnArrowMode.Rotation120SingleCCW: paths = prepareRotationPath(startPosition, length, angle, 120, false, 'single'); break;
+      case RxnArrowMode.Rotation120TwoHeaded: paths = prepareRotationPath(startPosition, length, angle, 120, true, 'two'); break;
+      case RxnArrowMode.Rotation180CW: paths = prepareRotationPath(startPosition, length, angle, 180, true, 'normal'); break;
+      case RxnArrowMode.Rotation180CCW: paths = prepareRotationPath(startPosition, length, angle, 180, false, 'normal'); break;
+      case RxnArrowMode.Rotation180SingleCW: paths = prepareRotationPath(startPosition, length, angle, 180, true, 'single'); break;
+      case RxnArrowMode.Rotation180SingleCCW: paths = prepareRotationPath(startPosition, length, angle, 180, false, 'single'); break;
+      case RxnArrowMode.Rotation180TwoHeaded: paths = prepareRotationPath(startPosition, length, angle, 180, true, 'two'); break;
+      case RxnArrowMode.Rotation270CW: paths = prepareRotationPath(startPosition, length, angle, 270, true, 'normal'); break;
+      case RxnArrowMode.Rotation270CCW: paths = prepareRotationPath(startPosition, length, angle, 270, false, 'normal'); break;
+      case RxnArrowMode.Rotation270SingleCW: paths = prepareRotationPath(startPosition, length, angle, 270, true, 'single'); break;
+      case RxnArrowMode.Rotation270SingleCCW: paths = prepareRotationPath(startPosition, length, angle, 270, false, 'single'); break;
+      case RxnArrowMode.Rotation270TwoHeaded: paths = prepareRotationPath(startPosition, length, angle, 270, true, 'two'); break;
+      case RxnArrowMode.Rotation270EllipticalCW: paths = prepareRotationPath(startPosition, length, angle, 270, true, 'normal', true); break;
+      case RxnArrowMode.Rotation270EllipticalCCW: paths = prepareRotationPath(startPosition, length, angle, 270, false, 'normal', true); break;
       case RxnArrowMode.FilledTriangle:
         paths = FilledTriangleArrowRenderer.preparePaths(
           startPosition,
@@ -262,7 +360,8 @@ export class RxnArrowRenderer extends BaseRenderer {
         .attr('data-arrowtype', this.arrow.type + '-arrow')
         .attr('fill', 'none')
         .attr('stroke', '#000')
-        .attr('stroke-width', ARROW_STROKE_WIDTH)
+        .attr('stroke-width', this.arrow.lineWidth ?? ARROW_STROKE_WIDTH)
+        .attr('stroke-dasharray', this.arrow.lineStyle === 'dashed' ? '6 4' : null)
         .attr('stroke-linecap', 'round')
         .attr('stroke-linejoin', 'round');
 

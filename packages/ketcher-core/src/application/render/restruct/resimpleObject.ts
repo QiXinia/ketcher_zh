@@ -15,7 +15,7 @@
  ***************************************************************************/
 
 import { buildBioShapePath } from 'domain/entities/bioShapes';
-import { buildDiagramPath } from 'domain/entities/diagramShapes';
+import { buildDiagramPath, getTlcSpotY } from 'domain/entities/diagramShapes';
 import {
   SimpleObjectArrow,
   SimpleObjectBioShape,
@@ -90,7 +90,8 @@ class ReSimpleObject extends ReObject {
       }
       case SimpleObjectMode.rectangle:
       case SimpleObjectMode.bioShape:
-      case SimpleObjectMode.diagram: {
+      case SimpleObjectMode.diagram:
+      case SimpleObjectMode.symbol: {
         const topX = Math.min(pos[0].x, pos[1].x);
         const topY = Math.min(pos[0].y, pos[1].y);
         const bottomX = Math.max(pos[0].x, pos[1].x);
@@ -190,7 +191,8 @@ class ReSimpleObject extends ReObject {
       case SimpleObjectMode.circle:
       case SimpleObjectMode.rectangle:
       case SimpleObjectMode.bioShape:
-      case SimpleObjectMode.diagram: {
+      case SimpleObjectMode.diagram:
+      case SimpleObjectMode.symbol: {
         const p0: Vec2 = new Vec2(
           Math.min(this.item.pos[0].x, this.item.pos[1].x),
           Math.min(this.item.pos[0].y, this.item.pos[1].y),
@@ -208,7 +210,8 @@ class ReSimpleObject extends ReObject {
           this.item.mode === SimpleObjectMode.circle ||
           this.item.mode === SimpleObjectMode.rectangle ||
           this.item.mode === SimpleObjectMode.bioShape ||
-          this.item.mode === SimpleObjectMode.diagram
+          this.item.mode === SimpleObjectMode.diagram ||
+          this.item.mode === SimpleObjectMode.symbol
         ) {
           refPoints.push(
             p0,
@@ -250,7 +253,8 @@ class ReSimpleObject extends ReObject {
       case SimpleObjectMode.circle:
       case SimpleObjectMode.rectangle:
       case SimpleObjectMode.bioShape:
-      case SimpleObjectMode.diagram: {
+      case SimpleObjectMode.diagram:
+      case SimpleObjectMode.symbol: {
         const p0: Vec2 = new Vec2(
           Math.min(this.item.pos[0].x, this.item.pos[1].x),
           Math.min(this.item.pos[0].y, this.item.pos[1].y),
@@ -267,7 +271,8 @@ class ReSimpleObject extends ReObject {
         if (
           this.item.mode === SimpleObjectMode.rectangle ||
           this.item.mode === SimpleObjectMode.bioShape ||
-          this.item.mode === SimpleObjectMode.diagram
+          this.item.mode === SimpleObjectMode.diagram ||
+          this.item.mode === SimpleObjectMode.symbol
         ) {
           refPoints.push(
             p0,
@@ -373,7 +378,8 @@ class ReSimpleObject extends ReObject {
       // Bio shapes and diagrams are hit-tested and hovered through their
       // bounding box, so the same outer/fill/inner rectangles work for them.
       case SimpleObjectMode.bioShape:
-      case SimpleObjectMode.diagram: {
+      case SimpleObjectMode.diagram:
+      case SimpleObjectMode.symbol: {
         const leftX = Math.min(point[0].x, point[1].x);
         const topY = Math.min(point[0].y, point[1].y);
         const rightX = Math.max(point[0].x, point[1].x) - leftX;
@@ -526,8 +532,12 @@ class ReSimpleObject extends ReObject {
         this.item.diagramKind,
         this.item.cornerRadius ?? 0,
         scaleFactor,
+        this.item.diagramOptions,
+        this.item.symbol,
       ).attr(styles.selectionStyleSimpleObject),
     );
+    generateTlcSpotPaths(this.item, paper, pos, restruct.render.options, styles.selectionStyleSimpleObject, true)
+      .forEach((spotPath) => this.selectionSet.push(spotPath));
     refPoints.forEach((rp) => {
       const scaledRP = Scale.modelToCanvas(rp, restruct.render.options);
       this.selectionPointsSet.push(
@@ -593,6 +603,7 @@ class ReSimpleObject extends ReObject {
 
     paths.forEach((path, index) => {
       applySimpleObjectStyle(path, this.item.style);
+      applyDiagramObjectStyle(path, this.item);
       // Scale the final style width, including Bold and half-arrow strokes.
       // Solid arrowheads deliberately keep their zero-width outline.
       if (this.item.lineWidth != null && this.item.lineWidth !== 1) {
@@ -612,7 +623,204 @@ class ReSimpleObject extends ReObject {
 
       restruct.addReObjectPath(LayerMap.data, this.visel, path, null, true);
     });
+
+    // Diagram labels are separate text primitives so the path renderer can
+    // remain geometry-only. They share the object's visel and therefore move,
+    // redraw and delete with the parent simple object.
+    if (this.item.mode === SimpleObjectMode.diagram) {
+      generateTlcSpotPaths(this.item, render.paper, pos, options).forEach((spotPath) => {
+        const offset = options.offset;
+        if (offset != null) spotPath.translateAbs(offset.x, offset.y);
+        restruct.addReObjectPath(LayerMap.data, this.visel, spotPath, null, true);
+      });
+      generateDiagramLabels(this.item, render.paper, pos, options).forEach((label) => {
+        if (this.item.color) label.attr({ fill: this.item.color });
+        if (this.item.faded) label.attr({ 'fill-opacity': 0.35 });
+        const offset = options.offset;
+        if (offset != null) label.translateAbs(offset.x, offset.y);
+        restruct.addReObjectPath(LayerMap.data, this.visel, label, null, true);
+      });
+    }
   }
+}
+
+function generateDiagramLabels(item: any, paper: any, pos: Vec2[], options: any): any[] {
+  const first = pos[0];
+  const second = pos[1];
+  if (!first || !second || !item.diagramOptions) return [];
+  const left = Math.min(first.x, second.x);
+  const top = Math.min(first.y, second.y);
+  const width = Math.abs(second.x - first.x);
+  const height = Math.abs(second.y - first.y);
+  const scale = options.microModeScale ?? 1;
+  const labels: any[] = [];
+  const occupied: Array<{ x: number; y: number; width: number; height: number }> = [];
+  const add = (x: number, y: number, value: unknown, avoidOverlap = true, bold = false) => {
+    const text = String(value ?? '').trim();
+    if (!text) return;
+    const fontSize = Math.max(8, Math.min(14, 10 * scale));
+    // Estimate text bounds in diagram coordinates. This is intentionally
+    // conservative: SVG text metrics are not available during core render,
+    // while deterministic placement keeps labels stable across zoom levels.
+    const textWidth = Math.max(4, text.length * 3.2 / Math.max(width, 1) * 100);
+    const textHeight = Math.max(3, fontSize / Math.max(height, 1) * 100);
+    let resolvedY = y;
+    if (avoidOverlap) {
+      const candidate = () => ({ x: x - textWidth / 2, y: resolvedY - textHeight / 2, width: textWidth, height: textHeight });
+      const intersects = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+        a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+      let box = candidate();
+      let attempts = 0;
+      while (occupied.some((other) => intersects(box, other)) && attempts < 8) {
+        const direction = attempts % 2 === 0 ? -1 : 1;
+        resolvedY += direction * (textHeight + 2.5);
+        if (resolvedY < 3) resolvedY = Math.min(97, y + Math.ceil(attempts / 2) * (textHeight + 2.5));
+        if (resolvedY > 97) resolvedY = Math.max(3, y - Math.ceil(attempts / 2) * (textHeight + 2.5));
+        box = candidate();
+        attempts += 1;
+      }
+      occupied.push(box);
+    }
+    labels.push(paper.text(left + width * (x / 100), top + height * (resolvedY / 100), text).attr({
+      fill: options.lineattr?.stroke ?? '#000',
+      'font-size': fontSize,
+      'font-weight': bold ? 'bold' : 'normal',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+    }));
+  };
+  if (item.diagramKind === SimpleObjectDiagramKind.chromatogram) {
+    const baseline = item.diagramOptions.baseline ?? 60;
+    (item.diagramOptions.peaks ?? []).forEach((peak: { x: number; height: number; label?: string }) => add(peak.x, Math.max(4, (peak.height ?? baseline) - 5), peak.label));
+    const xRange = item.diagramOptions.xRange;
+    const yRange = item.diagramOptions.yRange;
+    const xUnit = String(item.diagramOptions.xUnit ?? '').trim();
+    const yUnit = String(item.diagramOptions.yUnit ?? '').trim();
+    if (xRange && Number.isFinite(xRange.min) && Number.isFinite(xRange.max)) {
+      for (let index = 0; index <= 4; index += 1) {
+        const ratio = index / 4;
+        const value = scaleDiagramValue(xRange.min, xRange.max, ratio, item.diagramOptions.xScale);
+        add(12 + ratio * 80, baseline + 8, `${formatDiagramValue(value, item.diagramOptions.xScale)}${xUnit ? ` ${xUnit}` : ''}`, false);
+      }
+    }
+    if (yRange && Number.isFinite(yRange.min) && Number.isFinite(yRange.max)) {
+      for (let index = 0; index <= 4; index += 1) {
+        const ratio = index / 4;
+        const value = scaleDiagramValue(yRange.max, yRange.min, ratio, item.diagramOptions.yScale);
+        add(7, 8 + ratio * (baseline - 8), `${formatDiagramValue(value, item.diagramOptions.yScale)}${yUnit ? ` ${yUnit}` : ''}`, false);
+      }
+    }
+  }
+  if (item.diagramKind === SimpleObjectDiagramKind.gelPlate && item.diagramOptions.showLaneLabels !== false) {
+    (item.diagramOptions.lanes ?? []).forEach((lane: { x: number; label?: string }) => add(lane.x, 5, lane.label));
+    (item.diagramOptions.bands ?? []).forEach((band: { lane: number; y: number; label?: string }) => {
+      const lane = item.diagramOptions.lanes?.[band.lane];
+      add(lane?.x ?? 50, band.y, band.label);
+    });
+  }
+  if (item.diagramKind === SimpleObjectDiagramKind.tlcPlate) {
+    (item.diagramOptions.spots ?? []).forEach((spot: { x: number; y: number; rf?: number }) => add(spot.x, getTlcSpotY(item.diagramOptions, spot) - 5, spot.rf == null ? '' : `Rf ${spot.rf}`));
+  }
+  if (item.diagramKind === SimpleObjectDiagramKind.tlcPlate) {
+    (item.diagramOptions.tlcLanes ?? []).forEach((lane: { x: number; label?: string; spots?: Array<{ x?: number; y: number; rf?: number; showRf?: boolean }> }) => {
+      if (lane.label) add(lane.x, 71, lane.label);
+      (lane.spots ?? []).forEach((spot) => {
+        if (spot.showRf === false || spot.rf == null) return;
+        add(lane.x + (spot.x ?? 0), getTlcSpotY(item.diagramOptions, spot) - 5, 'Rf ' + spot.rf);
+      });
+    });
+  }
+  if (item.diagramKind === SimpleObjectDiagramKind.table) {
+    const rows = Math.max(1, Math.min(20, Math.round(item.diagramOptions.tableRows ?? 4)));
+    const columns = Math.max(1, Math.min(12, Math.round(item.diagramOptions.tableColumns ?? 4)));
+    const cells = Array.isArray(item.diagramOptions.tableCells) ? item.diagramOptions.tableCells : [];
+    const rowWeights = Array.from({ length: rows }, (_: unknown, index: number) => {
+      const value = item.diagramOptions.tableRowHeights?.[index];
+      return typeof value === 'number' && value > 0 ? value : 1;
+    });
+    const columnWeights = Array.from({ length: columns }, (_: unknown, index: number) => {
+      const value = item.diagramOptions.tableColumnWidths?.[index];
+      return typeof value === 'number' && value > 0 ? value : 1;
+    });
+    const rowTotal = rowWeights.reduce((sum: number, value: number) => sum + value, 0);
+    const columnTotal = columnWeights.reduce((sum: number, value: number) => sum + value, 0);
+    const rowEdges = [5];
+    const columnEdges = [4];
+    for (let row = 0; row < rows; row += 1) rowEdges.push(rowEdges[row] + 60 * rowWeights[row] / rowTotal);
+    for (let column = 0; column < columns; column += 1) columnEdges.push(columnEdges[column] + 92 * columnWeights[column] / columnTotal);
+    const merges = (item.diagramOptions.tableMerges ?? []).map((merge: { row: number; column: number; rowSpan?: number; colSpan?: number }) => ({
+      row: Math.max(0, Math.min(rows - 1, Math.round(merge.row))),
+      column: Math.max(0, Math.min(columns - 1, Math.round(merge.column))),
+      rowSpan: Math.max(1, Math.min(rows, Math.round(merge.rowSpan ?? 1))),
+      colSpan: Math.max(1, Math.min(columns, Math.round(merge.colSpan ?? 1))),
+    }));
+    const cellIsCovered = (row: number, column: number) => merges.some((merge: { row: number; column: number; rowSpan: number; colSpan: number }) => row >= merge.row && row < Math.min(rows, merge.row + merge.rowSpan) && column >= merge.column && column < Math.min(columns, merge.column + merge.colSpan));
+    cells.slice(0, rows * columns).forEach((value: string, index: number) => {
+      const row = Math.floor(index / columns);
+      const column = index % columns;
+      const merge = merges.find((candidate: { row: number; column: number; rowSpan: number; colSpan: number }) => candidate.row === row && candidate.column === column);
+      if (cellIsCovered(row, column) && !merge) return;
+      const rowSpan = merge?.rowSpan ?? 1;
+      const colSpan = merge?.colSpan ?? 1;
+      const endRow = Math.min(rows, row + rowSpan);
+      const endColumn = Math.min(columns, column + colSpan);
+      const headerRows = Math.max(0, Math.min(rows, Math.round(item.diagramOptions.tableHeaderRows ?? 0)));
+      add((columnEdges[column] + columnEdges[endColumn]) / 2, (rowEdges[row] + rowEdges[endRow]) / 2, value, true, row < headerRows);
+    });
+  }
+  return labels;
+}
+
+function formatDiagramNumber(value: number): string {
+  if (!Number.isFinite(value)) return '';
+  return Number(value.toFixed(4)).toString();
+}
+
+function scaleDiagramValue(start: number, end: number, ratio: number, scale?: string): number {
+  if (scale === 'log' && start > 0 && end > 0) return Math.exp(Math.log(start) + (Math.log(end) - Math.log(start)) * ratio);
+  return start + (end - start) * ratio;
+}
+
+function formatDiagramValue(value: number, scale?: string): string {
+  if (!Number.isFinite(value)) return '';
+  if (scale === 'time') {
+    const seconds = Math.max(0, Math.round(value));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+  if (scale === 'log' && value > 0) {
+    const exponent = Math.log10(value);
+    if (Math.abs(exponent - Math.round(exponent)) < 1e-8) return `10^${Math.round(exponent)}`;
+  }
+  return formatDiagramNumber(value);
+}
+
+function generateTlcSpotPaths(item: any, paper: any, pos: Vec2[], options: any, selectionStyle?: any, selection = false): any[] {
+  if (item.diagramKind !== SimpleObjectDiagramKind.tlcPlate || pos.length < 2) return [];
+  const lanes = item.diagramOptions?.tlcLanes;
+  if (!Array.isArray(lanes)) return [];
+  const first = pos[0]; const second = pos[1];
+  const left = Math.min(first.x, second.x); const top = Math.min(first.y, second.y);
+  const width = Math.abs(second.x - first.x); const height = Math.abs(second.y - first.y);
+  if (!(width > 0) || !(height > 0)) return [];
+  const ink = options.lineattr?.stroke ?? '#000';
+  return lanes.flatMap((lane: any) => (lane.spots ?? []).map((spot: any) => {
+    const cx = left + width * (lane.x + (spot.x ?? 0)) / 100;
+    const cy = top + height * getTlcSpotY(item.diagramOptions, spot) / 70;
+    const rx = width * (spot.width === undefined ? (spot.radius ?? 2.5) : spot.width / 2) / 100;
+    const ry = height * (spot.height === undefined ? (spot.radius ?? 2.5) : spot.height / 2) / 70;
+    const style = spot.style ?? item.diagramOptions.spotStyle ?? 'filled';
+    const color = spot.color ?? item.color ?? ink;
+    const dash = style === 'dashed' ? '-' : style === 'bold' ? '6,2' : undefined;
+    const path = paper.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry)).attr(selection
+      ? { ...selectionStyle, fill: 'none', 'fill-opacity': 0 }
+      : {
+        stroke: color, fill: style === 'hollow' ? 'none' : color,
+        'stroke-width': style === 'bold' ? Math.max(1.5, Number(options.lineattr?.['stroke-width'] ?? 1) * 1.8) : Number(options.lineattr?.['stroke-width'] ?? 1),
+        ...(dash ? { 'stroke-dasharray': dash } : {}),
+      });
+    if (!selection && item.faded) path.attr({ 'stroke-opacity': 0.35, 'fill-opacity': 0.35 });
+    return path;
+  }));
 }
 
 function generateCurvePaths(
@@ -636,6 +844,8 @@ function generateCurvePaths(
       item.diagramKind,
       cornerRadius,
       scale,
+      item.diagramOptions,
+      item.symbol,
     ),
   );
 
@@ -791,6 +1001,8 @@ function generatePath(
   diagramKind?: SimpleObjectDiagramKind,
   cornerRadius = 0,
   cornerRadiusScale = 1,
+  diagramOptions?: import('domain/entities/simpleObject').SimpleObjectDiagramOptions,
+  symbol?: import('domain/entities/simpleObject').SimpleObjectSymbol,
 ): any {
   let path: any;
   switch (mode) {
@@ -889,8 +1101,21 @@ function generatePath(
           top,
           width,
           height,
+          diagramOptions,
         ),
       );
+      break;
+    }
+    case SimpleObjectMode.symbol: {
+      const [first, second] = pos;
+      const center = first && second ? Vec2.centre(first, second) : first ?? new Vec2();
+      const width = first && second ? Math.max(Math.abs(second.x - first.x), 1) : 1;
+      const height = first && second ? Math.max(Math.abs(second.y - first.y), 1) : 1;
+      path = paper.text(center.x, center.y, symbolGlyph(symbol)).attr({
+        'font-size': Math.max(Math.min(width, height) * 0.8, 8),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+      });
       break;
     }
     default: {
@@ -899,6 +1124,29 @@ function generatePath(
   }
 
   return path;
+}
+
+function symbolGlyph(symbol?: import('domain/entities/simpleObject').SimpleObjectSymbol): string {
+  switch (symbol) {
+    case 'circle-plus': return '⊕';
+    case 'plus': return '+';
+    case 'radical-cation': return '⊕·';
+    case 'double-radical':
+    case 'electron-pair': return '••';
+    case 'h-dot': return 'H·';
+    case 'attachment-diamond': return '◇';
+    case 'polymer-attachment': return '✦';
+    case 'circle-minus': return '⊖';
+    case 'minus': return '−';
+    case 'radical-anion': return '⊖·';
+    case 'radical': return '·';
+    case 'radical-pushing': return '↷';
+    case 'electron-pushing': return '⇀';
+    case 'h-dash': return 'H−';
+    case 'attachment-star': return '★';
+    case 'attachment-wavy': return '∿';
+    default: return '+';
+  }
 }
 
 /**
@@ -1026,6 +1274,37 @@ function applySimpleObjectStyle(path: any, style?: string): void {
     path.attr({ 'stroke-dasharray': '-' });
   } else if (style === 'bold') {
     if (Number(path.attr('stroke-width')) !== 0) path.attr({ 'stroke-width': 2 });
+  }
+}
+
+function applyDiagramObjectStyle(path: any, item: any): void {
+  if (!path || item.mode !== SimpleObjectMode.diagram || !item.diagramOptions) return;
+  if (item.diagramOptions.transparent === true) {
+    path.attr({ fill: 'none', 'fill-opacity': 0 });
+  }
+  const borderStyle = item.diagramOptions.tableBorderStyle;
+  if (item.diagramKind === SimpleObjectDiagramKind.table && borderStyle === 'dashed') {
+    path.attr({ 'stroke-dasharray': '-' });
+  } else if (item.diagramKind === SimpleObjectDiagramKind.table && borderStyle === 'double') {
+    // Raphael cannot apply a true double stroke to one compound path. A
+    // stable two-pixel dash pattern preserves the intended visual distinction
+    // while keeping the object a single selectable KET entity.
+    path.attr({ 'stroke-dasharray': '6,2' });
+  }
+  const style = item.diagramKind === SimpleObjectDiagramKind.tlcPlate
+    ? item.diagramOptions.spotStyle
+    : item.diagramKind === SimpleObjectDiagramKind.gelPlate
+      ? item.diagramOptions.bandStyle
+      : undefined;
+  if (style === 'hollow') path.attr({ fill: 'none' });
+  if (style === 'dashed') path.attr({ 'stroke-dasharray': '-' });
+  if (style === 'bold') {
+    const width = Number(path.attr('stroke-width') ?? 1);
+    path.attr({ 'stroke-width': width * 1.8 });
+  }
+  if (style === 'doubled') {
+    const width = Number(path.attr('stroke-width') ?? 1);
+    path.attr({ 'stroke-width': width * 1.35, 'stroke-dasharray': '6,2' });
   }
 }
 

@@ -20,8 +20,15 @@ import { getNodeWithInvertedYCoord } from '../helpers';
 
 export function simpleObjectToStruct(ketItem: any, struct: Struct): Struct {
   const object = ketItem.data;
+  const transformed = getNodeWithInvertedYCoord(object);
+  // `getNodeWithInvertedYCoord` is intended for canvas coordinates. Diagram
+  // data lives in its own normalized 0..100 design space and must round-trip
+  // without flipping y values.
+  if (object.diagramOptions !== undefined) {
+    transformed.diagramOptions = object.diagramOptions;
+  }
   const simpleObject = new SimpleObject({
-    ...getNodeWithInvertedYCoord(object),
+    ...transformed,
     bracketType: object.bracketType ?? SimpleObjectBracketType.bracket,
     annotations: ketItem.annotations ?? object.annotations,
   });

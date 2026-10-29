@@ -54,6 +54,8 @@ export function prepareStructForKet(struct: Struct) {
         mode: item.mode,
         pos: item.pos,
         height: item.height,
+        ...(item.lineWidth !== undefined ? { lineWidth: item.lineWidth } : {}),
+        ...(item.lineStyle !== undefined ? { lineStyle: item.lineStyle } : {}),
         ...(item.annotations?.length ? { annotations: item.annotations } : {}),
       },
       selected: item.getInitiallySelected(),
@@ -103,6 +105,10 @@ export function prepareStructForKet(struct: Struct) {
         ...(item.mode === 'diagram' && item.diagramKind
           ? { diagramKind: item.diagramKind }
           : {}),
+        ...(item.mode === 'diagram' && item.diagramOptions && Object.keys(item.diagramOptions).length
+          ? { diagramOptions: item.diagramOptions }
+          : {}),
+        ...(item.mode === 'symbol' && item.symbol ? { symbol: item.symbol } : {}),
         ...(item.groupId ? { groupId: item.groupId } : {}),
         ...(item.locked ? { locked: true } : {}),
         ...(item.zIndex != null ? { zIndex: item.zIndex } : {}),

@@ -144,3 +144,8 @@ export const ElementColor: ElementColorType = {
 
 type Keys = keyof typeof ElementColor;
 export type AtomColor = typeof ElementColor[Keys];
+
+/** Resolve the default element color with an optional host-provided override. */
+export function getElementColor(label: ElementLabel, overrides?: Record<string, string>): string {
+  return overrides?.[label] ?? ElementColor[label] ?? '#000000';
+}

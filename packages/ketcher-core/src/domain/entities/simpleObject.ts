@@ -36,6 +36,8 @@ export enum SimpleObjectMode {
   bioShape = 'bio-shape',
   /** Professional canvas diagram defined by {@link SimpleObjectDiagramKind}. */
   diagram = 'diagram',
+  /** ChemDraw Chemical Symbols glyph. */
+  symbol = 'symbol',
 }
 
 /**
@@ -47,6 +49,70 @@ export enum SimpleObjectDiagramKind {
   table = 'table',
   tlcPlate = 'tlc-plate',
   gelPlate = 'gel-plate',
+  chromatogram = 'chromatogram',
+  orbital = 'orbital',
+  fragmentation = 'fragmentation',
+}
+
+export type SimpleObjectSymbol =
+  | 'circle-plus' | 'plus' | 'radical-cation' | 'double-radical'
+  | 'electron-pair' | 'h-dot' | 'attachment-diamond' | 'polymer-attachment'
+  | 'circle-minus' | 'minus' | 'radical-anion' | 'radical'
+  | 'radical-pushing' | 'electron-pushing' | 'h-dash' | 'attachment-star' | 'attachment-wavy';
+
+/** User-editable parameters for professional diagram objects. Values use the
+ * normalized 0..100 design space and are persisted in KET. */
+export interface SimpleObjectDiagramOptions {
+  tableRows?: number;
+  tableColumns?: number;
+  tableCells?: string[];
+  /** Merged table cells in zero-based row/column coordinates. */
+  tableMerges?: Array<{ row: number; column: number; rowSpan?: number; colSpan?: number }>;
+  /** Optional relative column widths and row heights. */
+  tableColumnWidths?: number[];
+  tableRowHeights?: number[];
+  /** Number of top rows rendered with header emphasis. */
+  tableHeaderRows?: number;
+  tableBorderStyle?: 'solid' | 'dashed' | 'double';
+  /** ChemDraw-style orbital/fragmentation variant. */
+  variant?: string;
+  baseline?: number;
+  solventFront?: number;
+  /** ChemDraw TLC positions as fractions from the plate edges. */
+  originFraction?: number;
+  solventFrontFraction?: number;
+  peakCount?: number;
+  /** Explicit chromatogram peaks in normalized design coordinates. */
+  peaks?: Array<{ x: number; height: number; width?: number; label?: string }>;
+  /** Raw chromatogram trace points retained in instrument coordinates. */
+  samples?: Array<{ x: number; y: number }>;
+  /** Chromatogram data coordinate metadata; peak geometry remains normalized. */
+  xRange?: { min: number; max: number };
+  yRange?: { min: number; max: number };
+  xUnit?: string;
+  yUnit?: string;
+  xScale?: 'linear' | 'log' | 'time';
+  yScale?: 'linear' | 'log' | 'time';
+  dataSource?: string;
+  laneCount?: number;
+  bandCount?: number;
+  showAxes?: boolean;
+  showBorders?: boolean;
+  showOrigin?: boolean;
+  showSolventFront?: boolean;
+  showSideTicks?: boolean;
+  showLaneLabels?: boolean;
+  transparent?: boolean;
+  spotStyle?: 'filled' | 'hollow' | 'dashed' | 'bold' | 'doubled';
+  bandStyle?: 'filled' | 'hollow' | 'dashed' | 'bold' | 'doubled';
+  /** Explicit TLC spots in normalized design coordinates (legacy, lane-less KET). */
+  spots?: Array<{ x: number; y: number; radius?: number; rf?: number; width?: number; height?: number; color?: string; style?: 'filled' | 'hollow' | 'dashed' | 'bold'; showRf?: boolean }>;
+  /** TLC samples; each lane owns its spots as in ChemDraw's TLCPlate → Lane → Spot model. */
+  tlcLanes?: Array<{ x: number; label?: string; spots?: Array<{ x?: number; y: number; radius?: number; rf?: number; width?: number; height?: number; color?: string; style?: 'filled' | 'hollow' | 'dashed' | 'bold'; showRf?: boolean }> }>;
+  /** Explicit gel lane centers in normalized design coordinates. */
+  lanes?: Array<{ x: number; label?: string }>;
+  /** Explicit gel bands. `lane` is a zero-based lane index. */
+  bands?: Array<{ lane: number; y: number; width?: number; height?: number; label?: string }>;
 }
 
 /**
@@ -63,6 +129,15 @@ export enum SimpleObjectBioShape {
   membrane = 'membrane',
   cell = 'cell',
   virus = 'virus',
+  nucleus = 'nucleus',
+  mitochondrion = 'mitochondrion',
+  chloroplast = 'chloroplast',
+  golgi = 'golgi',
+  endoplasmicReticulum = 'endoplasmic-reticulum',
+  lysosome = 'lysosome',
+  antibody = 'antibody',
+  bacterium = 'bacterium',
+  beaker = 'beaker',
 }
 
 export interface BioShapeCatalogEntry {
@@ -86,6 +161,15 @@ export const BIO_SHAPE_CATALOG: ReadonlyArray<BioShapeCatalogEntry> = [
   { id: SimpleObjectBioShape.membrane, label: '细胞膜', widthRatio: 0.7 },
   { id: SimpleObjectBioShape.cell, label: '细胞', widthRatio: 0.7 },
   { id: SimpleObjectBioShape.virus, label: '病毒', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.nucleus, label: '细胞核', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.mitochondrion, label: '线粒体', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.chloroplast, label: '叶绿体', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.golgi, label: '高尔基体', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.endoplasmicReticulum, label: '内质网', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.lysosome, label: '溶酶体', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.antibody, label: '抗体', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.bacterium, label: '细菌', widthRatio: 0.7 },
+  { id: SimpleObjectBioShape.beaker, label: '烧杯', widthRatio: 0.7 },
 ];
 
 /**
@@ -101,6 +185,9 @@ export const DIAGRAM_CATALOG: ReadonlyArray<{
   { id: SimpleObjectDiagramKind.table, label: '表格', widthRatio: 0.7 },
   { id: SimpleObjectDiagramKind.tlcPlate, label: 'TLC 薄层板', widthRatio: 0.75 },
   { id: SimpleObjectDiagramKind.gelPlate, label: '凝胶电泳图', widthRatio: 0.8 },
+  { id: SimpleObjectDiagramKind.chromatogram, label: '色谱图', widthRatio: 0.65 },
+  { id: SimpleObjectDiagramKind.orbital, label: '轨道示意图', widthRatio: 0.7 },
+  { id: SimpleObjectDiagramKind.fragmentation, label: '碎片分析图', widthRatio: 0.7 },
 ];
 
 /**
@@ -263,6 +350,8 @@ export interface SimpleObjectAttributes {
   bioShape?: SimpleObjectBioShape;
   /** Diagram drawn when `mode` is {@link SimpleObjectMode.diagram}. */
   diagramKind?: SimpleObjectDiagramKind;
+  diagramOptions?: SimpleObjectDiagramOptions;
+  symbol?: SimpleObjectSymbol;
   /** Shared by objects that are selected together as one logical group. */
   groupId?: string;
   /** Locked objects stay selectable but cannot be moved, resized or deleted. */
@@ -300,6 +389,7 @@ export interface SimpleObjectSettings {
   flipType?: SimpleObjectFlipType;
   cornerRadius?: number;
   shadow?: boolean;
+  diagramOptions?: SimpleObjectDiagramOptions;
 }
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -383,6 +473,158 @@ export function validateSimpleObjectSettings(
           throw new Error('圆角半径必须在 0 到 20 之间');
         }
         break;
+      case 'diagramOptions':
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('图表参数必须是对象');
+        for (const [option, optionValue] of Object.entries(value as Record<string, unknown>)) {
+          if (optionValue === undefined) continue;
+          const bounds: Record<string, [number, number]> = {
+            baseline: [0, 100], solventFront: [0, 100], peakCount: [1, 64],
+            laneCount: [1, 16], bandCount: [1, 128],
+          };
+          if (option in bounds) {
+            const [min, max] = bounds[option];
+            if (typeof optionValue !== 'number' || !Number.isInteger(optionValue) || optionValue < min || optionValue > max) {
+              throw new Error(`图表参数 ${option} 超出范围`);
+            }
+          } else if (option === 'peaks' && Array.isArray(optionValue) && optionValue.length <= 64) {
+            optionValue.forEach((peak) => {
+              const p = peak as Record<string, unknown> | null;
+              const inRange = (n: unknown, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
+              if (!p || typeof p !== 'object' || Array.isArray(p) || !inRange(p.x, 0, 100) || !inRange(p.height, 0, 100)
+                || (p.width !== undefined && !inRange(p.width, 0.1, 20))
+                || (p.label !== undefined && (typeof p.label !== 'string' || p.label.length > 80))
+                || Object.keys(p).some((key) => !['x', 'height', 'width', 'label'].includes(key))) {
+                throw new Error('色谱峰参数无效');
+              }
+            });
+          } else if (option === 'samples' && Array.isArray(optionValue) && optionValue.length <= 16384) {
+            optionValue.forEach((sample) => {
+              const point = sample as Record<string, unknown> | null;
+              if (!point || typeof point !== 'object' || Array.isArray(point)
+                || typeof point.x !== 'number' || !Number.isFinite(point.x)
+                || typeof point.y !== 'number' || !Number.isFinite(point.y)
+                || Object.keys(point).some((key) => !['x', 'y'].includes(key))) {
+                throw new Error('色谱采样点必须包含有限的 x/y 数值');
+              }
+            });
+          } else if (['xRange', 'yRange'].includes(option)) {
+            const range = optionValue as { min?: unknown; max?: unknown } | null;
+            if (!range || typeof range !== 'object' || Array.isArray(range)
+              || typeof range.min !== 'number' || typeof range.max !== 'number'
+              || !Number.isFinite(range.min) || !Number.isFinite(range.max) || range.max <= range.min
+              || Object.keys(range).some((key) => !['min', 'max'].includes(key))) {
+              throw new Error('色谱坐标范围必须有限且递增');
+            }
+          } else if (['xScale', 'yScale'].includes(option) && ['linear', 'log', 'time'].includes(String(optionValue))) {
+            continue;
+          } else if (['xUnit', 'yUnit', 'dataSource'].includes(option) && typeof optionValue === 'string' && optionValue.length <= (option === 'dataSource' ? 160 : 24)) {
+            continue;
+          } else if (['originFraction', 'solventFrontFraction'].includes(option)) {
+            if (typeof optionValue !== 'number' || !Number.isFinite(optionValue) || optionValue < 0 || optionValue > 1) {
+              throw new Error(`TLC 比例 ${option} 必须在 0 到 1 之间`);
+            }
+          } else if (['showAxes', 'showBorders', 'showOrigin', 'showSolventFront', 'showSideTicks', 'showLaneLabels', 'transparent'].includes(option) && typeof optionValue === 'boolean') {
+            continue;
+          } else if (option === 'tableRows' && typeof optionValue === 'number' && Number.isInteger(optionValue) && optionValue >= 1 && optionValue <= 20) {
+            continue;
+          } else if (option === 'tableColumns' && typeof optionValue === 'number' && Number.isInteger(optionValue) && optionValue >= 1 && optionValue <= 12) {
+            continue;
+          } else if (option === 'tableCells' && Array.isArray(optionValue) && optionValue.every((cell) => typeof cell === 'string' && cell.length <= 120)) {
+            continue;
+          } else if (option === 'tableMerges' && Array.isArray(optionValue)) {
+            optionValue.forEach((merge) => {
+              if (!merge || typeof merge !== 'object' || !Number.isInteger((merge as any).row) || !Number.isInteger((merge as any).column) || (merge as any).row < 0 || (merge as any).column < 0 || ((merge as any).rowSpan !== undefined && (!Number.isInteger((merge as any).rowSpan) || (merge as any).rowSpan < 1 || (merge as any).rowSpan > 20)) || ((merge as any).colSpan !== undefined && (!Number.isInteger((merge as any).colSpan) || (merge as any).colSpan < 1 || (merge as any).colSpan > 12))) throw new Error('表格合并单元格参数无效');
+            });
+            continue;
+          } else if (option === 'tableColumnWidths' && Array.isArray(optionValue) && optionValue.length <= 12 && optionValue.every((width) => typeof width === 'number' && Number.isFinite(width) && width > 0)) {
+            continue;
+          } else if (option === 'tableRowHeights' && Array.isArray(optionValue) && optionValue.length <= 20 && optionValue.every((height) => typeof height === 'number' && Number.isFinite(height) && height > 0)) {
+            continue;
+          } else if (option === 'tableHeaderRows' && typeof optionValue === 'number' && Number.isInteger(optionValue) && optionValue >= 0 && optionValue <= 20) {
+            continue;
+          } else if (option === 'tableBorderStyle' && ['solid', 'dashed', 'double'].includes(String(optionValue))) {
+            continue;
+          } else if (option === 'spots' && Array.isArray(optionValue)) {
+            if (optionValue.length > 64) throw new Error('TLC 斑点数量不能超过 64');
+            optionValue.forEach((spot) => {
+              if (!spot || typeof spot !== 'object' || typeof (spot as any).x !== 'number' || typeof (spot as any).y !== 'number') throw new Error('TLC 斑点参数无效');
+              const s = spot as { x: number; y: number; rf?: number; radius?: number };
+              if (!Number.isFinite(s.x) || !Number.isFinite(s.y)
+                || s.x < 6 || s.x > 94 || s.y < 6 || s.y > 66
+                || (s.rf !== undefined && (typeof s.rf !== 'number' || !Number.isFinite(s.rf) || s.rf < 0 || s.rf > 1))
+                || (s.radius !== undefined && (typeof s.radius !== 'number' || !Number.isFinite(s.radius) || s.radius < 0.1 || s.radius > 10))
+                || Object.keys(s).some((key) => !['x', 'y', 'rf', 'radius'].includes(key))) throw new Error('TLC 斑点坐标、半径或 Rf 无效');
+            });
+            continue;
+          } else if (option === 'tlcLanes' && Array.isArray(optionValue)) {
+            if (optionValue.length > 16) throw new Error('TLC 泳道数量不能超过 16');
+            let totalSpots = 0;
+            optionValue.forEach((lane) => {
+              if (!lane || typeof lane !== 'object' || Array.isArray(lane) || typeof (lane as any).x !== 'number'
+                || !Number.isFinite((lane as any).x) || (lane as any).x < 8 || (lane as any).x > 92
+                || ((lane as any).label !== undefined && (typeof (lane as any).label !== 'string' || (lane as any).label.length > 80))
+                || !Array.isArray((lane as any).spots ?? [])
+                || Object.keys(lane).some((key) => !['x', 'label', 'spots'].includes(key))) throw new Error('TLC 泳道参数无效');
+              totalSpots += (lane as any).spots?.length ?? 0;
+              if (((lane as any).spots?.length ?? 0) > 64) throw new Error('TLC 单泳道斑点数量不能超过 64');
+              (lane as any).spots?.forEach((spot: any) => {
+                const numeric = (n: unknown, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
+                if (!spot || typeof spot !== 'object' || Array.isArray(spot) || !numeric(spot.y, 6, 66)
+                  || (spot.x !== undefined && !numeric(spot.x, -12, 12))
+                  || (spot.rf !== undefined && !numeric(spot.rf, 0, 1))
+                  || (spot.radius !== undefined && !numeric(spot.radius, 0.1, 10))
+                  || (spot.width !== undefined && !numeric(spot.width, 0.1, 20))
+                  || (spot.height !== undefined && !numeric(spot.height, 0.1, 20))
+                  || (spot.color !== undefined && (typeof spot.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(spot.color)))
+                  || (spot.style !== undefined && !['filled', 'hollow', 'dashed', 'bold'].includes(spot.style))
+                  || (spot.showRf !== undefined && typeof spot.showRf !== 'boolean')
+                  || Object.keys(spot).some((key) => !['x', 'y', 'rf', 'radius', 'width', 'height', 'color', 'style', 'showRf'].includes(key))) throw new Error('TLC 泳道斑点参数无效');
+              });
+            });
+            if (totalSpots > 64) throw new Error('TLC 斑点数量不能超过 64');
+            continue;
+          } else if (option === 'lanes' && Array.isArray(optionValue)) {
+            if (optionValue.length > 8) throw new Error('凝胶泳道数量不能超过 8');
+            optionValue.forEach((lane) => {
+              if (!lane || typeof lane !== 'object' || typeof (lane as any).x !== 'number'
+                || !Number.isFinite((lane as any).x) || (lane as any).x < 8.5 || (lane as any).x > 91.5
+                || ((lane as any).label !== undefined && (typeof (lane as any).label !== 'string' || (lane as any).label.length > 80))
+                || Object.keys(lane as object).some((key) => !['x', 'label'].includes(key))) throw new Error('凝胶泳道位置或标签参数无效');
+            });
+            continue;
+          } else if (option === 'bands' && Array.isArray(optionValue)) {
+            if (optionValue.length > 128) throw new Error('凝胶条带数量不能超过 128');
+            const options = value as SimpleObjectDiagramOptions;
+            const laneCount = Math.min(8, options.lanes?.length || options.laneCount || 5);
+            optionValue.forEach((band) => {
+              if (!band || typeof band !== 'object' || !Number.isInteger((band as any).lane) || typeof (band as any).y !== 'number') throw new Error('凝胶条带参数无效');
+              const b = band as { lane: number; y: number; width?: number; height?: number; label?: string };
+              if (b.lane < 0 || b.lane >= laneCount || !Number.isFinite(b.y) || b.y < 18 || b.y > 64
+                || (b.width !== undefined && (!Number.isFinite(b.width) || b.width < 0.1 || b.width > 20))
+                || (b.height !== undefined && (!Number.isFinite(b.height) || b.height < 0.1 || b.height > 10))
+                || (b.label !== undefined && (typeof b.label !== 'string' || b.label.length > 80))
+                || Object.keys(b).some((key) => !['lane', 'y', 'width', 'height', 'label'].includes(key))) throw new Error('凝胶条带泳道、位置、尺寸或标签参数无效');
+            });
+            continue;
+          } else if (['spotStyle', 'bandStyle'].includes(option) && ['filled', 'hollow', 'dashed', 'bold', 'doubled'].includes(String(optionValue))) {
+            continue;
+          } else if (option === 'variant' && typeof optionValue === 'string' && /^[a-z0-9-]{1,48}$/.test(optionValue)) {
+            continue;
+          } else {
+            throw new Error(`不支持的图表参数：${option}`);
+          }
+        }
+        for (const axis of ['x', 'y'] as const) {
+          const options = value as SimpleObjectDiagramOptions;
+          const range = options[`${axis}Range`];
+          if (options[`${axis}Scale`] === 'log' && range && (range.min <= 0 || range.max <= 0)) {
+            throw new Error('对数坐标范围必须为正数');
+          }
+          if (options[`${axis}Scale`] === 'log' && options.samples?.some((sample) => sample[axis] <= 0)) {
+            throw new Error('对数坐标的色谱采样点必须为正数');
+          }
+        }
+        break;
       case 'doubled':
       case 'closed':
       case 'faded':
@@ -419,6 +661,8 @@ export class SimpleObject extends BaseMicromoleculeEntity {
   flipType: SimpleObjectFlipType;
   bioShape: SimpleObjectBioShape;
   diagramKind: SimpleObjectDiagramKind;
+  diagramOptions: SimpleObjectDiagramOptions;
+  symbol: SimpleObjectSymbol;
   groupId?: string;
   locked: boolean;
   zIndex?: number;
@@ -453,6 +697,8 @@ export class SimpleObject extends BaseMicromoleculeEntity {
     this.flipType = attributes?.flipType ?? SimpleObjectFlipType.unspecified;
     this.bioShape = attributes?.bioShape ?? SimpleObjectBioShape.dnaHelix;
     this.diagramKind = attributes?.diagramKind ?? SimpleObjectDiagramKind.table;
+    this.diagramOptions = { ...(attributes?.diagramOptions ?? {}) };
+    this.symbol = attributes?.symbol ?? 'plus';
     this.groupId = attributes?.groupId;
     this.locked = attributes?.locked ?? false;
     this.zIndex = attributes?.zIndex;
@@ -470,7 +716,8 @@ export class SimpleObject extends BaseMicromoleculeEntity {
       this.mode === SimpleObjectMode.bracket ||
       this.mode === SimpleObjectMode.circle ||
       this.mode === SimpleObjectMode.bioShape ||
-      this.mode === SimpleObjectMode.diagram
+      this.mode === SimpleObjectMode.diagram ||
+      this.mode === SimpleObjectMode.symbol
     ) {
       return Vec2.centre(this.pos[0], this.pos[1]);
     }
@@ -506,6 +753,7 @@ export const SIMPLE_OBJECT_PATCH_KEYS = [
   'groupId',
   'locked',
   'zIndex',
+  'diagramOptions',
 ] as const;
 
 export type SimpleObjectPatchKey = (typeof SIMPLE_OBJECT_PATCH_KEYS)[number];

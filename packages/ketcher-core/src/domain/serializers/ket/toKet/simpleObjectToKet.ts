@@ -17,9 +17,13 @@
 import { getNodeWithInvertedYCoord } from '../helpers';
 
 export function simpleObjectToKet(simpleObjectNode) {
+  const data = getNodeWithInvertedYCoord(simpleObjectNode.data);
+  if (simpleObjectNode.data.diagramOptions !== undefined) {
+    data.diagramOptions = simpleObjectNode.data.diagramOptions;
+  }
   return {
     type: 'simpleObject',
-    data: getNodeWithInvertedYCoord(simpleObjectNode.data),
+    data,
     selected: simpleObjectNode.selected,
   };
 }

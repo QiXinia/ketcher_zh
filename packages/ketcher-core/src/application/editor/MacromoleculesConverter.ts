@@ -341,6 +341,8 @@ export class MacromoleculesConverter {
         mode: rxnArrow.type,
         pos: [rxnArrow.startPosition, rxnArrow.endPosition],
         height: rxnArrow.height,
+        lineWidth: rxnArrow.lineWidth,
+        lineStyle: rxnArrow.lineStyle,
         initiallySelected: rxnArrow.initiallySelected,
         arrowId: rxnArrow.arrowId,
       });
@@ -788,6 +790,8 @@ export class MacromoleculesConverter {
         rxnArrow.height,
         rxnArrow.initiallySelected,
         rxnArrow.arrowId,
+        rxnArrow.lineWidth,
+        rxnArrow.lineStyle,
       );
       command.merge(arrowAddCommand);
     });

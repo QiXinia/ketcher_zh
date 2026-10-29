@@ -23,6 +23,33 @@ import {
 
 export enum RxnArrowMode {
   OpenAngle = 'open-angle',
+  OneSidedLeft = 'one-sided-left',
+  OneSidedRight = 'one-sided-right',
+  NoGoCross = 'no-go-cross',
+  NoGoHash = 'no-go-hash',
+  Resonance = 'resonance',
+  Rotation90CW = 'rotation-90-cw',
+  Rotation90CCW = 'rotation-90-ccw',
+  Rotation90SingleCW = 'rotation-90-single-cw',
+  Rotation90SingleCCW = 'rotation-90-single-ccw',
+  Rotation90TwoHeaded = 'rotation-90-two-headed',
+  Rotation120CW = 'rotation-120-cw',
+  Rotation120CCW = 'rotation-120-ccw',
+  Rotation120SingleCW = 'rotation-120-single-cw',
+  Rotation120SingleCCW = 'rotation-120-single-ccw',
+  Rotation120TwoHeaded = 'rotation-120-two-headed',
+  Rotation180CW = 'rotation-180-cw',
+  Rotation180CCW = 'rotation-180-ccw',
+  Rotation180SingleCW = 'rotation-180-single-cw',
+  Rotation180SingleCCW = 'rotation-180-single-ccw',
+  Rotation180TwoHeaded = 'rotation-180-two-headed',
+  Rotation270CW = 'rotation-270-cw',
+  Rotation270CCW = 'rotation-270-ccw',
+  Rotation270SingleCW = 'rotation-270-single-cw',
+  Rotation270SingleCCW = 'rotation-270-single-ccw',
+  Rotation270TwoHeaded = 'rotation-270-two-headed',
+  Rotation270EllipticalCW = 'rotation-270-elliptical-cw',
+  Rotation270EllipticalCCW = 'rotation-270-elliptical-ccw',
   FilledTriangle = 'filled-triangle',
   FilledBow = 'filled-bow',
   DashedOpenAngle = 'dashed-open-angle',
@@ -48,6 +75,8 @@ export interface RxnArrowAttributes {
   height?: number;
   initiallySelected?: initiallySelectedType;
   arrowId?: number;
+  lineWidth?: number;
+  lineStyle?: 'solid' | 'dashed';
   annotations?: ObjectAnnotation[];
 }
 
@@ -56,6 +85,8 @@ export class RxnArrow extends BaseMicromoleculeEntity {
   pos: Array<Vec2>;
   height?: number;
   arrowId?: number;
+  lineWidth?: number;
+  lineStyle?: 'solid' | 'dashed';
 
   static isElliptical(arrow) {
     return [
@@ -70,6 +101,8 @@ export class RxnArrow extends BaseMicromoleculeEntity {
     super(attributes?.initiallySelected, attributes?.annotations);
     this.pos = [];
     this.arrowId = attributes.arrowId;
+    this.lineWidth = attributes.lineWidth;
+    this.lineStyle = attributes.lineStyle;
 
     if (attributes.pos) {
       for (let i = 0; i < attributes.pos.length; i++) {

@@ -23,6 +23,8 @@ export function rxnToStruct(ketItem: any, struct: Struct): Struct {
   if (ketItem.type === 'arrow') {
     const arrow = new RxnArrow({
       ...getNodeWithInvertedYCoord(ketItem.data),
+      lineWidth: ketItem.data?.lineWidth,
+      lineStyle: ketItem.data?.lineStyle,
       annotations: ketItem.data?.annotations ?? ketItem.annotations,
     });
     arrow.setInitiallySelected(ketItem.selected);

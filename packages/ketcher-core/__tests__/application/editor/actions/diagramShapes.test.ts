@@ -45,15 +45,18 @@ const createRenderOptions = () =>
   }) as unknown as RenderOptions;
 
 describe('professional diagrams', () => {
-  it('exposes three unique catalog entries with Chinese labels', () => {
-    expect(DIAGRAM_CATALOG).toHaveLength(3);
+  it('exposes all six ChemDraw professional diagram entries with Chinese labels', () => {
+    expect(DIAGRAM_CATALOG).toHaveLength(6);
     const ids = new Set(DIAGRAM_CATALOG.map((entry) => entry.id));
-    expect(ids.size).toBe(3);
+    expect(ids.size).toBe(6);
     expect(Array.from(ids)).toEqual(
       expect.arrayContaining([
         SimpleObjectDiagramKind.table,
         SimpleObjectDiagramKind.tlcPlate,
         SimpleObjectDiagramKind.gelPlate,
+        SimpleObjectDiagramKind.chromatogram,
+        SimpleObjectDiagramKind.orbital,
+        SimpleObjectDiagramKind.fragmentation,
       ]),
     );
     DIAGRAM_CATALOG.forEach((entry) => {

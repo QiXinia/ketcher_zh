@@ -967,6 +967,8 @@ export class KetSerializer implements Serializer<Struct> {
         mode: rxnArrow.type,
         pos: [rxnArrow.startPosition, rxnArrow.endPosition],
         height: rxnArrow.height,
+        lineWidth: rxnArrow.lineWidth,
+        lineStyle: rxnArrow.lineStyle,
         initiallySelected: rxnArrow.initiallySelected,
         arrowId: rxnArrow.arrowId,
       });

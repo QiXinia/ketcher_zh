@@ -81,6 +81,11 @@ class BioShapePathBuilder {
     return this;
   }
 
+  close(): this {
+    this.commands.push('Z');
+    return this;
+  }
+
   curveTo(
     u1: number,
     v1: number,
@@ -285,6 +290,64 @@ function drawVirus(builder: BioShapePathBuilder): void {
   }
 }
 
+function drawNucleus(builder: BioShapePathBuilder): void {
+  builder.ellipse(50, 35, 44, 29).ellipse(50, 35, 26, 19).circle(58, 32, 6);
+  [[30, 27], [36, 42], [70, 24], [72, 43]].forEach(([x, y]) => builder.circle(x, y, 2));
+}
+
+function drawMitochondrion(builder: BioShapePathBuilder): void {
+  builder.ellipse(50, 35, 45, 27);
+  builder.moveTo(12, 36).curveTo(23, 13, 30, 58, 40, 34)
+    .curveTo(50, 12, 58, 58, 68, 34).curveTo(78, 14, 84, 51, 90, 34);
+}
+
+function drawChloroplast(builder: BioShapePathBuilder): void {
+  builder.ellipse(50, 35, 46, 28);
+  [20, 32, 44, 56, 68, 80].forEach((x) => {
+    builder.moveTo(x, 22).lineTo(x + 8, 22).moveTo(x, 29).lineTo(x + 8, 29)
+      .moveTo(x, 41).lineTo(x + 8, 41).moveTo(x, 48).lineTo(x + 8, 48);
+  });
+}
+
+function drawGolgi(builder: BioShapePathBuilder): void {
+  [18, 27, 36, 45, 54].forEach((y, index) => {
+    builder.moveTo(18 + index * 3, y).curveTo(38, y - 9, 64, y + 9, 82 - index * 3, y);
+  });
+  builder.circle(16, 51, 4).circle(84, 20, 4);
+}
+
+function drawEndoplasmicReticulum(builder: BioShapePathBuilder): void {
+  [14, 23, 32, 41, 50, 59].forEach((y, index) => {
+    builder.moveTo(12, y).curveTo(32, y - 8, 60, y + 8, 88, y);
+    for (let x = 18 + (index % 2) * 4; x < 86; x += 14) builder.circle(x, y + (index % 2 ? 2 : -2), 1.2);
+  });
+}
+
+function drawLysosome(builder: BioShapePathBuilder): void {
+  builder.circle(50, 35, 28);
+  [[38, 25], [57, 24], [65, 39], [43, 46], [54, 53]].forEach(([x, y]) => builder.circle(x, y, 3));
+}
+
+function drawAntibody(builder: BioShapePathBuilder): void {
+  builder.moveTo(50, 64).lineTo(50, 37).lineTo(30, 17).moveTo(50, 37).lineTo(70, 17)
+    .moveTo(30, 17).lineTo(18, 7).moveTo(30, 17).lineTo(38, 8)
+    .moveTo(70, 17).lineTo(62, 8).moveTo(70, 17).lineTo(82, 7);
+}
+
+function drawBacterium(builder: BioShapePathBuilder): void {
+  builder.moveTo(18, 18).curveTo(6, 18, 6, 52, 18, 52).lineTo(78, 52)
+    .curveTo(94, 52, 94, 18, 78, 18).close();
+  builder.moveTo(29, 27).curveTo(39, 18, 45, 45, 56, 34).curveTo(64, 26, 67, 42, 74, 33);
+  [[30, 40], [60, 23], [78, 42]].forEach(([x, y]) => builder.circle(x, y, 2));
+  builder.moveTo(10, 34).lineTo(2, 29).moveTo(10, 40).lineTo(2, 46).moveTo(86, 30).lineTo(98, 22);
+}
+
+function drawBeaker(builder: BioShapePathBuilder): void {
+  builder.moveTo(34, 7).lineTo(66, 7).moveTo(40, 7).lineTo(40, 31).lineTo(20, 60)
+    .curveTo(16, 66, 21, 68, 27, 68).lineTo(73, 68).curveTo(79, 68, 84, 66, 80, 60)
+    .lineTo(60, 31).lineTo(60, 7).moveTo(27, 54).lineTo(73, 54);
+}
+
 const BIO_SHAPE_DRAWERS: Record<
   SimpleObjectBioShape,
   (builder: BioShapePathBuilder) => void
@@ -298,6 +361,15 @@ const BIO_SHAPE_DRAWERS: Record<
   [SimpleObjectBioShape.membrane]: drawMembrane,
   [SimpleObjectBioShape.cell]: drawCell,
   [SimpleObjectBioShape.virus]: drawVirus,
+  [SimpleObjectBioShape.nucleus]: drawNucleus,
+  [SimpleObjectBioShape.mitochondrion]: drawMitochondrion,
+  [SimpleObjectBioShape.chloroplast]: drawChloroplast,
+  [SimpleObjectBioShape.golgi]: drawGolgi,
+  [SimpleObjectBioShape.endoplasmicReticulum]: drawEndoplasmicReticulum,
+  [SimpleObjectBioShape.lysosome]: drawLysosome,
+  [SimpleObjectBioShape.antibody]: drawAntibody,
+  [SimpleObjectBioShape.bacterium]: drawBacterium,
+  [SimpleObjectBioShape.beaker]: drawBeaker,
 };
 
 /**

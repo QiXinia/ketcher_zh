@@ -182,6 +182,7 @@ export function fromJoin(restruct: ReStruct, selection: JoinSelection | null) {
       undefined,
       joinLines[0].annotations,
       undefined,
+      {},
       joinLines[0].cornerRadius,
       joinLines[0].shadow,
       joinLines[0].groupId,

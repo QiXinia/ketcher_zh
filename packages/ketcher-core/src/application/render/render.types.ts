@@ -44,6 +44,8 @@ export type RenderOptions = {
   autoScaleMargin: number;
   maxBondLength: number;
   atomColoring: boolean;
+  /** ChemDraw-style host overrides keyed by element label. */
+  elementColors?: Record<string, string>;
   hideImplicitHydrogen: boolean;
   hideTerminalLabels: boolean;
   carbonExplicitly: boolean;

@@ -76,6 +76,7 @@ import type { DocumentAnnotation, DocumentProperty } from 'domain/entities/struc
 import type { ObjectAnnotation } from 'domain/entities/BaseMicromoleculeEntity';
 import { Vec2 } from 'domain/entities/vec2';
 import { Scale } from 'domain/helpers';
+import { CoordinateTransformation } from './render/coordinateTransformation';
 import { type EditorSelection, EditorType } from './editor/editor.types';
 import {
   type HelmMonomerInfo,
@@ -711,13 +712,43 @@ export class Ketcher {
   }
 
   /** Inserts one native professional diagram at the viewport center. */
-  addDiagram(kind: string): number {
+  addDiagram(kind: string, options?: { variant?: string }): number {
     if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
       throw new Error(
         '当前处于大分子编辑模式，无法插入专业图形，请先退出大分子编辑器再试。',
       );
     }
-    return this.editor.addDiagram(kind);
+    return this.editor.addDiagram(kind, options);
+  }
+
+  updateSelectedDiagramOptions(patch: import('domain/entities/simpleObject').SimpleObjectDiagramOptions): number {
+    return this.editor.updateSelectedDiagramOptions(patch);
+  }
+  resizeSelectedTableColumn(column: number, width: number): number {
+    return this.editor.resizeSelectedTableColumn(column, width);
+  }
+  addTlcSpot(): number { return this.editor.addTlcSpot(); }
+  deleteTlcSpot(): number { return this.editor.deleteTlcSpot(); }
+  addGelBand(): number { return this.editor.addGelBand(); }
+  deleteGelBand(): number { return this.editor.deleteGelBand(); }
+  duplicateGelLane(): number { return this.editor.duplicateGelLane(); }
+  addChromatogramPeak(): number { return this.editor.addChromatogramPeak(); }
+  deleteChromatogramPeak(): number { return this.editor.deleteChromatogramPeak(); }
+
+  /** Inserts one ChemDraw Chemical Symbols glyph at the viewport center. */
+  addSymbol(symbol: string): number {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error('当前处于大分子编辑模式，无法插入化学符号，请先退出大分子编辑器再试。');
+    }
+    return this.editor.addSymbol(symbol);
+  }
+
+  /** Inserts a Chemical Symbols glyph at a visible canvas point. */
+  addSymbolAtView(symbol: string, viewPosition: { x: number; y: number }): number {
+    if (typeof window !== 'undefined' && window.isPolymerEditorTurnedOn) {
+      throw new Error('当前处于大分子编辑模式，无法插入化学符号，请先退出大分子编辑器再试。');
+    }
+    return this.editor.addSymbolAtView(symbol, viewPosition);
   }
 
   /**
@@ -1092,6 +1123,21 @@ export class Ketcher {
         this.editor.struct().disableInitiallySelected();
       }
     }, this.eventBus);
+  }
+
+  /** Add a fragment at a visible canvas point supplied by a host drag/drop UI. */
+  async addFragmentAtView(
+    structStr: string,
+    viewPosition: { x: number; y: number },
+  ): Promise<void | undefined> {
+    assert(viewPosition && isNumber(viewPosition.x) && isNumber(viewPosition.y));
+    const render = this.editor.render;
+    const canvasPosition = CoordinateTransformation.viewToCanvas(
+      new Vec2(viewPosition.x, viewPosition.y),
+      render,
+    );
+    const modelPosition = Scale.canvasToModel(canvasPosition, render.options);
+    return this.addFragment(structStr, { position: modelPosition });
   }
 
   async circularLayoutMonomers() {

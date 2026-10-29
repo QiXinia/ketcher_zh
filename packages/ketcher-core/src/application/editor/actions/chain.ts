@@ -34,6 +34,7 @@ export function fromChain(
   v: number,
   nSect: number,
   atomId: number | null,
+  pattern: 'snaking' | 'acyclic' = 'snaking',
 ) {
   // eslint-disable-line max-params
   const dx = Math.cos(Math.PI / 6);
@@ -67,7 +68,7 @@ export function fromChain(
   action.operations.reverse();
 
   for (let i = 0; i < nSect; i++) {
-    const pos = new Vec2(dx * (i + 1), i & 1 ? 0 : dy).rotate(v).add(p0);
+    const pos = new Vec2(dx * (i + 1), pattern === 'acyclic' ? 0 : (i & 1 ? 0 : dy)).rotate(v).add(p0);
 
     const ret = fromBondAddition(
       restruct,

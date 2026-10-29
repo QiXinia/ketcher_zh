@@ -20,6 +20,26 @@ it('scales curve stroke and doubled spacing while preserving solid arrowheads', 
   expect(paths[1].getBBox().y - paths[0].getBBox().y).toBeCloseTo(20 / 14, 3);
 });
 
+it('renders editable chromatogram, TLC and gel labels as child text primitives', () => {
+  const option = { microModeScale: 20, width: 100, height: 100 } as RenderOptions;
+  const render = new Render(document as unknown as HTMLElement, option);
+  const paths: any[] = [];
+  const restruct = { render, addReObjectPath: (_layer, _visel, path) => paths.push(path) } as unknown as ReStruct;
+  new ReSimpleObject({
+    mode: SimpleObjectMode.diagram,
+    diagramKind: 'chromatogram',
+    pos: [new Vec2(0, 0), new Vec2(10, 7)],
+    diagramOptions: {
+      peaks: [{ x: 40, height: 30, label: 'A' }],
+      xRange: { min: 0, max: 10 }, yRange: { min: 0, max: 100 },
+      xUnit: 'min', yUnit: 'mAU',
+    },
+  }).show(restruct, render.options);
+  expect(paths.some((path) => path.type === 'text' && path.attrs.text === 'A')).toBe(true);
+  expect(paths.some((path) => path.type === 'text' && path.attrs.text === '0 min')).toBe(true);
+  expect(paths.some((path) => path.type === 'text' && path.attrs.text === '100 mAU')).toBe(true);
+});
+
 const ellipse = {
   mode: SimpleObjectMode.ellipse,
   pos: [

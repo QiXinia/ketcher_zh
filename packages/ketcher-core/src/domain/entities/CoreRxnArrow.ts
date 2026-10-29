@@ -14,6 +14,8 @@ export class RxnArrow extends DrawingEntity {
     public startEndPosition: [Vec2, Vec2],
     public height?: number,
     public initiallySelected?: initiallySelectedType,
+    public lineWidth?: number,
+    public lineStyle?: 'solid' | 'dashed',
   ) {
     super();
   }
