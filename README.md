@@ -1,6 +1,46 @@
-# Ketcher [![npm version](https://img.shields.io/npm/v/ketcher-react)](https://www.npmjs.com/package/ketcher-react) [![Downloads](https://img.shields.io/npm/dm/ketcher-react)](https://www.npmjs.com/package/ketcher-react) [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+# Ketcher zh —— Ketcher 简体中文增强版
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Upstream](https://img.shields.io/badge/upstream-epam%2Fketcher-1f6feb)](https://github.com/epam/ketcher)
+[![Base version](https://img.shields.io/badge/ketcher-3.21.0--rc.1-success)](https://github.com/epam/ketcher/releases)
+
+> **本仓库是 [epam/ketcher](https://github.com/epam/ketcher) 的社区 Fork（实验性）**，在持续同步上游的基础上，提供覆盖小分子与大分子模式的完整简体中文界面、深色模式、移动端触控手势、可拖拽窗口化弹窗，以及四重键、富文本标注等一批绘图增强。相对原版的全部差异见下文 [相比原版 Ketcher 的改动](#相比原版-ketcher-的改动)；原版英文 API 文档完整保留。
+>
+> This is a community fork of epam/ketcher with a full Simplified Chinese UI, dark mode, touch gestures, draggable windowed dialogs and extra drawing capabilities. It is **not** published to npm — build it from source.
 
 Ketcher is an open-source web-based chemical structure editor incorporating high performance, good portability, light weight, and ability to easily integrate into a custom web-application. Ketcher is designed for chemists, laboratory scientists and technicians who draw structures and reactions.
+
+## 相比原版 Ketcher 的改动
+
+以下能力均为本仓库在 [epam/ketcher](https://github.com/epam/ketcher) 基础上新增或修改的内容（以 `master` 分支为准）。
+
+### 界面与交互
+
+- **完整简体中文界面**：在上游 i18n 框架之上补齐了覆盖小分子与大分子（生物技术）模式全部界面的中文语言包（`packages/ketcher-react/src/i18n/locales/zh.json`，886 个键与英文一一对应），包括工具栏、弹窗、设置、属性窗、单体创建向导、错误提示等；化学符号、文件格式名等按惯例保留原文。多语言构建下可在 **Settings → General → Language** 中即时切换中英文，选择会被记住（详见 [Localization](#localization-i18n)）。汉化过程见 [PR #1](https://github.com/QiXinia/ketcher_zh/pull/1)。
+- **深色模式**：工具栏、画布、弹窗、元素周期表、设置面板等全量深色适配。示例应用支持三种主题来源：URL 参数 `?theme=dark|light`、localStorage（`ketcher-theme`）、系统 `prefers-color-scheme`；iframe 集成时可通过 `theme:change` postMessage 实时切换（见 [IFrame 集成](#accessing-ketcher-embedded-via-iframe)）。
+- **可拖拽窗口化弹窗**：对话框默认以可拖拽的独立窗口打开（设置项 `windowedMode`，默认开启），可在设置中关闭以恢复传统模态弹窗。
+- **移动端触控手势**：双指捏合缩放（20%–400%）、双指平移、长按；DOM 事件由 mouse* 迁移到 pointer*，并保留多指触摸保护。
+
+### 绘图能力增强
+
+- **四重键**：支持四重键的绘制与渲染；保存为不支持四重键的格式时给出兼容性提示。
+- **富文本文本对象**：文本工具支持加粗、斜体、下划线、上/下标、字体、字号、对齐与行距，并支持化学式自动排版（数字自动下标、电荷/同位素自动上标，如 `Fe^3+`、`^13C`）；格式随 KET 完整保存与往返，可撤销/重做。
+- **结构编辑动作**：新增结构合并（join）、对象对齐、多分子环形布局、页面居中等动作；改进旋转与键翻转。
+- **立体化学键样式**：新增哈希楔形键（hashed wedge）与空心楔形键（hollow wedge）渲染器。
+- **新增工具**：手绘曲线、数据附件、查询原子属性 / 自由位点 / 取代基等查询工具。
+- **文档与对象注解**：KET 格式扩展，支持文档属性、文档级与对象级注解的保存与往返。
+- **结构检查增强**：检查对话框的错误定位与展示改进。
+
+### 数据与集成
+
+- **化学数据 I/O 完善**：SDF 记录读写重构、结构格式自动识别改进、Indigo WASM worker 与 standalone 结构服务的稳定性修复。
+- **IFrame 集成消息**：示例 / standalone 应用初始化完成后向父窗口发送 `init` 消息（携带当前主题），缩放变化时发送 `zoom:change`；并监听父窗口的 `theme:change` 实时换肤。
+- **文本 / 插入图像工具修复**：修复触控守卫吞掉鼠标 click、窗口化模式下文本弹窗崩溃两个回归（[PR #5](https://github.com/QiXinia/ketcher_zh/pull/5)）。
+
+### 与上游同步
+
+- `master` 已同步至 epam/ketcher 上游 2026-10-29 的进度（[PR #7](https://github.com/QiXinia/ketcher_zh/pull/7)，按主题分 23 批合入 1,158 个上游提交），当前基线版本 **3.21.0-rc.1**；同步后修复了 KET 绘图对象兼容、编辑器与宏分子交互、S-Group / 窗口化文本弹窗等冲突。
+- 本仓库**未发布到 npm，也没有预编译 Release**；npm 上的 `ketcher-*` 包均为上游原版。使用本仓库的增强请从源码构建（见下文）。
 
 ## Key Features
 
@@ -16,7 +56,7 @@ Ketcher is an open-source web-based chemical structure editor incorporating high
 - :clipboard: Copy and paste between different chemical editors
 - 🛠️ Settings support (Rendering, Displaying, Debugging)
 - :camera: Use of SVG to achieve best quality in-browser chemical structure rendering
-- 🌐 Localized UI (English, Simplified Chinese) with a live language switcher in Settings
+- 🌐 Localized UI (English, Simplified Chinese) with a live language switcher in Settings (multi-language build, see [Localization](#localization-i18n))
 
 ### Editor builtin tools:
 
@@ -34,12 +74,34 @@ Ketcher is an open-source web-based chemical structure editor incorporating high
 
 ## Installation and usage
 
-At this moment Ketcher can be embedded into your application in two ways:
+> **注意**：本仓库未发布 npm 包，也未提供预编译 Release。`npm install ketcher-core ketcher-react` 安装的是**上游原版**（不含本仓库的中文界面与增强）。要使用本仓库，请从源码构建。
 
-- as ready-to-run application (to find desired version please look at Assets block of [releases](https://github.com/epam/ketcher/releases)). The application can be injected as IFrame or a separate page.
-- as a [react component library](https://www.npmjs.com/package/ketcher-react)
+Ketcher can be embedded into your application in two ways:
 
-### Installation
+- as ready-to-run application. 上游原版预编译包见 [epam/ketcher releases](https://github.com/epam/ketcher/releases)（英文原版，不含本仓库增强）；本仓库的 standalone 应用需自行构建（见下）。应用可以 IFrame 或独立页面方式注入。
+- as a [react component library](https://www.npmjs.com/package/ketcher-react)（npm 包为上游原版；使用本仓库代码时请以源码构建产物替换）。
+
+### 从源码构建本仓库
+
+环境要求：Node.js **>= 24.20.0**（见 `.nvmrc`），npm >= 7。
+
+```bash
+git clone https://github.com/QiXinia/ketcher_zh.git
+cd ketcher_zh
+npm ci
+
+# 可选：构建包含中英文切换的多语言版本（默认为英文单语言构建）
+cp .env.example .env
+# 将 .env 中的 KETCHER_MULTI_LANGUAGE_BUILD 改为 true
+
+npm run build:packages             # 依次构建 core / standalone / react / macromolecules
+npm run build:example:standalone   # 构建可直接运行的 standalone 示例应用（Indigo WASM，无需服务器）
+npm run serve:standalone           # 本地预览
+```
+
+更多构建与开发说明见 [DEVNOTES.md](DEVNOTES.md)。
+
+### Installation（上游 npm 包）
 
 ```bash
 npm install ketcher-core ketcher-react
@@ -93,6 +155,29 @@ window.addEventListener('message', (event) => {
 });
 ```
 
+除 `init` 外，本仓库的示例应用还会：
+
+- 在缩放变化时向父窗口发送 `zoom:change` 消息（`data.zoomLevel` 为当前缩放倍率，1 表示 100%）；
+- 监听父窗口发来的 `theme:change` 消息（`data.theme` 为 `'light'` 或 `'dark'`），实时切换深色 / 浅色主题；`init` 消息的 `data.theme` 携带编辑器当前主题，便于宿主页面同步外观。
+
+```javascript
+window.addEventListener('message', (event) => {
+  if (event.source !== iframeEl.contentWindow) return;
+  const { eventType, data } = event.data ?? {};
+  if (eventType === 'zoom:change') {
+    console.log('当前缩放：', Math.round((data?.zoomLevel ?? 1) * 100) + '%');
+  }
+});
+
+// 切换编辑器主题
+iframeEl.contentWindow.postMessage(
+  { eventType: 'theme:change', data: { theme: 'dark' } },
+  window.location.origin
+);
+```
+
+完整示例见 [example/public/iframe.html](example/public/iframe.html)。
+
 ## FAQ
 
 ### How to use react component library
@@ -106,12 +191,12 @@ You can find the instruction for service installation
 
 ## Packages
 
-| Project                                                                                               | Status                                                                                                                      | Description                                                                       |
-|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| [ketcher-core](https://github.com/epam/ketcher/tree/master/packages/ketcher-core)                     | [![npm version](https://badge.fury.io/js/ketcher-core.svg)](https://www.npmjs.com/package/ketcher-core)                     | Core functionality: domain, shared services, functions and interface declarations |
-| [ketcher-standalone](https://github.com/epam/ketcher/tree/master/packages/ketcher-standalone)         | [![npm version](https://badge.fury.io/js/ketcher-standalone.svg)](https://www.npmjs.com/package/ketcher-standalone)         | Contains only the functionality necessary to start Ketcher in standalone mode     |
-| [ketcher-react](https://github.com/epam/ketcher/tree/master/packages/ketcher-react)                   | [![npm version](https://badge.fury.io/js/ketcher-react.svg)](https://www.npmjs.com/package/ketcher-react)                   | Package contains only the functionality necessary to define components.           |
-| [ketcher-macromolecules](https://github.com/epam/ketcher/tree/master/packages/ketcher-macromolecules) | [![npm version](https://badge.fury.io/js/ketcher-macromolecules.svg)](https://www.npmjs.com/package/ketcher-macromolecules) | Package contains the macromolecules editor functionality and UI components        |
+| Project | Status | Description |
+|---|---|---|
+| [ketcher-core](packages/ketcher-core) | [![npm version](https://badge.fury.io/js/ketcher-core.svg)](https://www.npmjs.com/package/ketcher-core) | Core functionality: domain, shared services, functions and interface declarations |
+| [ketcher-standalone](packages/ketcher-standalone) | [![npm version](https://badge.fury.io/js/ketcher-standalone.svg)](https://www.npmjs.com/package/ketcher-standalone) | Contains only the functionality necessary to start Ketcher in standalone mode |
+| [ketcher-react](packages/ketcher-react) | [![npm version](https://badge.fury.io/js/ketcher-react.svg)](https://www.npmjs.com/package/ketcher-react) | Package contains only the functionality necessary to define components. |
+| [ketcher-macromolecules](packages/ketcher-macromolecules) | [![npm version](https://badge.fury.io/js/ketcher-macromolecules.svg)](https://www.npmjs.com/package/ketcher-macromolecules) | Package contains the macromolecules editor functionality and UI components |
 
 ## 3D Viewer
 
@@ -145,6 +230,8 @@ Ketcher ships as an **English-only build by default** — the smallest bundle, n
 Consumers who want multiple languages opt in at build time by setting `KETCHER_MULTI_LANGUAGE_BUILD=true` when building `ketcher-react`/`ketcher-macromolecules` — either export it in the shell, or copy the repo-root `.env.example` to `.env` and set it there. That produces the multi-language variant of the app: a **Settings → General → Language** switcher appears, users can switch language with no reload (applying immediately across toolbars, dialogs, context menus, Settings itself), and the choice is remembered for the next visit. This covers both the `ketcher-react` (small molecules) and `ketcher-macromolecules` UIs.
 
 Currently supported in the multi-language build: **English** and **Simplified Chinese (简体中文)**. Chemistry vocabulary (element symbols, bond-type names, file-format codes) is intentionally kept untranslated in every language, since it must stay consistent with chemistry file formats.
+
+In this fork the Simplified Chinese resources cover **both** the small-molecules and macromolecules UIs end to end: an additional legacy language pack (886 keys, kept in full parity with English) fills every key the namespace resources do not cover. The default language is English; the chosen language is persisted in `localStorage` (`ketcher-language`) and restored on the next visit. See [packages/ketcher-react/src/locales/README.md](packages/ketcher-react/src/locales/README.md) for the full mechanism and [PR #1](https://github.com/QiXinia/ketcher_zh/pull/1) for the translation work.
 
 ## Ketcher API
 
