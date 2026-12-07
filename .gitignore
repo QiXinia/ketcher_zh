@@ -31,6 +31,12 @@ dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
+
+# Local template-library debugging screenshots
+/output/template-library-alpha-d-sugars.png
+/output/template-library-before-open.png
+/output/template-library-opened.png
 
 .vscode
 /.idea
