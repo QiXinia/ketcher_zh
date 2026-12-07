@@ -215,21 +215,6 @@ const StyledTooltip = styled(({ className, ...props }: TooltipProps) => (
   },
 }));
 
-// TODO suppressed after upgrade to react 19. Need to fix
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-const HydrophobicityHintHeader = styled('div')(() => ({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-  fontSize: '12px',
-  fontWeight: '700',
-  color: '#585858',
-  borderBottom: '1px solid #585858',
-  paddingBottom: '8px',
-  marginBottom: '8px',
-}));
-
 const BasicPropertyName = styled('div')(() => ({
   fontSize: '10px',
   paddingRight: '5px',
@@ -384,7 +369,9 @@ const MonomersCountPanel = (props: MonomersCountPanelProps) => {
             key={monomerShortName}
           >
             <StyledMonomersCountPanelItemName>
-              {monomerShortName}
+              {monomerShortName === OTHER_MONOMER_COUNT_NAME
+                ? String(i18n.t('macromoleculeProperties.other'))
+                : monomerShortName}
             </StyledMonomersCountPanelItemName>
             <div>{count}</div>
           </StyledMonomersCountPanelItem>
@@ -751,14 +738,7 @@ const PeptideProperties = (props: PeptidePropertiesProps) => {
                 ? _round(props.macromoleculesProperties.pKa, 2)
                 : '–'
             }
-            hint={
-              <div>
-                The isoelectric point is calculated as the median of all pKa
-                values for amino acids (values from{' '}
-                <i>Miclotte et. al. (2020))</i>. Only amino acid natural
-                analogues are used in the calculation.
-              </div>
-            }
+            hint={<div>{String(i18n.t('macromoleculeProperties.isoelectricPointHint'))}</div>}
           />
           <BasicProperty
             name={String(i18n.t('macromoleculeProperties.extinctionCoef'))}
@@ -768,30 +748,13 @@ const PeptideProperties = (props: PeptidePropertiesProps) => {
                 ? _round(props.macromoleculesProperties.extinctionCoefficient)
                 : '–'
             }
-            hint={
-              <div>
-                The extinction coefficient for wavelength of 280nm is calculated
-                using the method from{' '}
-                <i>Gill, S.C. and von Hippel, P.H. (1989).</i> Natural analogue
-                is used in place of a modified amino acid.
-              </div>
-            }
+            hint={<div>{String(i18n.t('macromoleculeProperties.extinctionCoefHint'))}</div>}
           ></BasicProperty>
         </BasicPropertiesWrapper>
         <BasicProperty
           name={String(i18n.t('macromoleculeProperties.hydrophobicity'))}
           testId="Hydrophobicity"
-          hint={
-            <div>
-              <HydrophobicityHintHeader>
-                <div>y = Hydrophobicity score</div>
-                <div>x = Position of the amino acid residue</div>
-              </HydrophobicityHintHeader>
-              The hydrophobicity is calculated using the method from{' '}
-              <i>Black S.D. and Mould D.R. (1991).</i> Natural analogue is used
-              in place of a modified amino acid.
-            </div>
-          }
+          hint={<div>{String(i18n.t('macromoleculeProperties.hydrophobicityHint'))}</div>}
         />
       </PeptideBasicPropertiesWrapper>
       <PeptidePropertiesBottomPart>
@@ -863,13 +826,7 @@ const RnaProperties = (props: DnaRnaPropertiesProps) => {
             name={String(i18n.t('macromoleculeProperties.meltingTemp'))}
             value={_round(props.macromoleculesProperties.Tm, 1)}
             testId="Melting-Temperature"
-            hint={
-              <div>
-                The melting temperature is calculated using the method from{' '}
-                <i>Khandelwal G. and Bhyravabhotla J. (2010).</i> Natural
-                analogue is used in place of a modified base.
-              </div>
-            }
+            hint={<div>{String(i18n.t('macromoleculeProperties.meltingTempHint'))}</div>}
           />
         ) : (
           <div></div>
@@ -1151,7 +1108,7 @@ export const MacromoleculePropertiesWindow = () => {
           isLayoutToRight
           tabs={[
             {
-              caption: 'Peptides',
+              caption: String(i18n.t('macromoleculeProperties.tabPeptides')),
               testId: 'peptides-properties-tab',
               component: PeptideProperties,
               props: {
@@ -1160,7 +1117,7 @@ export const MacromoleculePropertiesWindow = () => {
               },
             },
             {
-              caption: 'RNA/DNA',
+              caption: String(i18n.t('macromoleculeProperties.tabRnaDna')),
               component: RnaProperties,
               testId: 'rna-properties-tab',
               props: {

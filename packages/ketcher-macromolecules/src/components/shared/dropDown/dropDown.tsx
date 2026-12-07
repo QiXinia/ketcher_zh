@@ -18,6 +18,7 @@ import { useState, CSSProperties } from 'react';
 import { Select, FormControl, MenuItem, ListItemText } from '@mui/material';
 import styled from '@emotion/styled';
 import { css } from '@emotion/react';
+import { i18n } from 'ketcher-react';
 
 import { ChevronIcon } from './styledIcons';
 
@@ -146,7 +147,7 @@ export const DropDown = ({
 
   return (
     <StyledFormControl className={className}>
-      {label && <label htmlFor="fileformat">File format:</label>}
+      {label && <label htmlFor="fileformat">{i18n.t('save.fileFormat')}</label>}
       <DropDownSelect
         value={currentSelection}
         onChange={handleSelection}

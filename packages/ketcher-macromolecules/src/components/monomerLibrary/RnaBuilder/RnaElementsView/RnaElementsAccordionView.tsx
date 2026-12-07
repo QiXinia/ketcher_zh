@@ -28,6 +28,7 @@ import {
 import { PresetPhosphateFilterPopup } from './PresetPhosphateFilterPopup';
 import { RnaPresetGroup } from 'components/monomerLibrary/RnaPresetGroup/RnaPresetGroup';
 import { MonomerGroup } from 'components/monomerLibrary/monomerLibraryGroup';
+import { getMonomerGroupTitle } from 'helpers/monomerGroupTitle';
 import { memo, useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from 'hooks';
@@ -157,7 +158,7 @@ const RnaElementsAccordionView = ({
                   return (
                     <MonomerGroup
                       key={groupTitle}
-                      title={shouldShowTitle ? groupTitle : undefined}
+                      title={shouldShowTitle ? getMonomerGroupTitle(groupTitle) : undefined}
                       groupName={groupData.groupName}
                       items={groupItems}
                       selectedMonomerUniqueKey={activeMonomerKey}
@@ -170,7 +171,7 @@ const RnaElementsAccordionView = ({
                 {variantMonomers.map((group) => (
                   <MonomerGroup
                     key={group.groupTitle}
-                    title={group.groupTitle}
+                    title={getMonomerGroupTitle(group.groupTitle)}
                     items={group.groupItems}
                     libraryName={libraryName}
                     selectedMonomerUniqueKey={activeMonomerKey}

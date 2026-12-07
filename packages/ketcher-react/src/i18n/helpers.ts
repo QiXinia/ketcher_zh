@@ -3,6 +3,8 @@ import {
   getLocalizedTemplateGroupName,
   getLocalizedTemplateName,
 } from './templateDisplayNames';
+import { CHINESE_CORE_ERROR_KEYS } from './coreErrorKeys';
+import { REACT_CORE_ERROR_KEYS } from './coreErrorKeys';
 import {
   HELM_ALIAS_FORMAT_ERROR_MESSAGE,
   BILN_ALIAS_FORMAT_ERROR_MESSAGE,
@@ -28,6 +30,7 @@ const TEMPLATE_GROUP_KEYS: Record<string, string> = {
   'Functional Groups': 'functionalGroups.title',
   'Salts and Solvents': 'templates.saltsAndSolvents',
   'User Templates': 'templates.userTemplates',
+  '3D Templates': 'templates.groups.threeD',
   'alpha-D-Sugars': 'templates.groups.alphaDSugars',
   Aromatics: 'templates.groups.aromatics',
   'beta-D-Sugars': 'templates.groups.betaDSugars',
@@ -202,11 +205,34 @@ const ELEMENT_TITLES: Record<string, { en: string; zh: string }> = {
   Mc: { en: 'Moscovium', zh: '镆' },
   Lv: { en: 'Livermorium', zh: '鿬' },
   Ts: { en: 'Tennessine', zh: '鿫' },
-  Og: { en: 'Oganesson', zh: '鿬气' },
+  Og: { en: 'Oganesson', zh: '鿫' },
+};
+
+const CATALOG_TEMPLATE_NAMES: Record<string, Record<string, string>> = {};
+
+/**
+ * SDF template names such as `1,5-diazabicyclo[5.4.0]undec-7-ene` contain
+ * dots, so they must be read as a flat object instead of an i18next key path.
+ */
+export const getCatalogTemplateName = (name?: string): string | undefined => {
+  if (!name) return undefined;
+  // SDF titles may contain a non-breaking space; catalogs normalize it so the
+  // same key survives both printed and parsed template names.
+  const normalizedName = name.replace(/ /g, ' ').trim();
+  const language = i18n.resolvedLanguage || i18n.language || 'en-US';
+  if (!CATALOG_TEMPLATE_NAMES[language]) {
+    const bundle = i18n.getResourceBundle(language, 'translation') as
+      | { templateNames?: Record<string, string> }
+      | undefined;
+    CATALOG_TEMPLATE_NAMES[language] = bundle?.templateNames || {};
+  }
+  return CATALOG_TEMPLATE_NAMES[language][normalizedName];
 };
 
 export const getTemplateDisplayName = (name?: string): string => {
   if (!name) return '';
+  const catalogName = getCatalogTemplateName(name);
+  if (catalogName) return catalogName;
   const localizedName = getLocalizedTemplateName(name);
   if (localizedName) return localizedName;
 
@@ -249,12 +275,23 @@ export const getElementDisplayTitle = (
   fallbackTitle?: string,
 ): string => {
   if (!label) return fallbackTitle || '';
+  const localized = i18n.t(`elements.${label}`, { defaultValue: '' });
+  if (localized) return String(localized);
   const entry = ELEMENT_TITLES[label];
   if (!entry) {
     return fallbackTitle || label;
   }
 
   return i18n.resolvedLanguage?.startsWith('zh') ? entry.zh : entry.en;
+};
+
+export const getFormatDisplayName = (
+  format?: string,
+  fallback?: string,
+): string => {
+  if (!format) return fallback || '';
+  const localized = i18n.t(`formatProperties.${format}`, { defaultValue: '' });
+  return localized ? String(localized) : fallback || format;
 };
 
 // 已知的 ketcher-core 用户可见报错（英文常量）到 i18n key 的精确映射。
@@ -308,6 +345,27 @@ const LITERAL_ERROR_KEYS: Record<string, string> = {
   'Failed to load monomers library': 'coreErrors.monomerLibraryLoadFailed',
 };
 
+
+// English literals dispatched as tooltips / server-formatter messages.
+const EXTRA_LITERAL_ERROR_KEYS: Record<string, string> = {
+  "Circular molecule layout is not available in macro mode": "coreErrors.macroCircularLayout",
+  "No sugar in RNA preset found": "coreErrors.noSugarInRnaPreset",
+  "No available attachment points to establish bonds for merge.": "coreErrors.noAttachmentPointsForMerge",
+  "Paste of several fragments is prohibited in text-editing mode.": "coreErrors.pasteMultipleFragmentsInTextMode",
+  "No copied fragments.": "coreErrors.noCopiedFragments",
+  "Selected monomer doesn't have any free attachment points": "coreErrors.noFreeAttachmentPoints",
+  "Unable to establish a hydrogen bond between two monomers connected with a single bond": "coreErrors.hydrogenBondSingleBondConflict",
+  "Unable to establish multiple hydrogen bonds between two monomers": "coreErrors.multipleHydrogenBondsUnavailable",
+  "You have connected monomers with attachment points of the same group": "coreErrors.sameGroupAttachmentPoints",
+  "Monomer to Atom supports only attachment points for bond creation": "coreErrors.monomerToAtomAttachmentPointsOnly",
+  "Only one connection between monomer and atom is allowed": "coreErrors.singleMonomerAtomConnection",
+  "There is no free attachment point for bond creation.": "coreErrors.noFreeAttachmentPointForBond",
+  "Cannot convert to a query component": "coreErrors.cannotConvertToQueryComponent",
+  "Cannot create a query component: one fragment can only be part of one query component": "coreErrors.cannotCreateQueryComponent",
+  "Error during sequence type recognition(RNA, DNA or Peptide)": "coreErrors.sequenceTypeRecognition",
+  "${formatName} is not supported.": "coreErrors.formatNotSupported",
+};
+
 // Error modal titles are dispatched by ketcher-core as stable English strings.
 // Translate only known titles and preserve unknown titles for diagnostics.
 const ERROR_TITLE_KEYS: Record<string, string> = {
@@ -325,16 +383,61 @@ export const translateErrorTitle = (title?: string): string => {
   return key ? String(i18n.t(key)) : title;
 };
 
+const CHINESE_ERROR_MAPS = [CHINESE_CORE_ERROR_KEYS, REACT_CORE_ERROR_KEYS];
+
+const CHINESE_CORE_ERROR_PATTERNS = CHINESE_ERROR_MAPS.flatMap((map) =>
+  Object.entries(map)
+    .filter(([source]) => source.includes('${'))
+    .map(([source, key]) => {
+      const names = [...source.matchAll(/\$\{([^}]+)\}/g)].map((match) => match[1]);
+      const pattern = source
+        .split(/\$\{[^}]+\}/)
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('(.+?)');
+      return { regex: new RegExp(`^${pattern}$`), names, key };
+    }),
+);
+
+const translatePatternMessage = (message: string): string | null => {
+  for (const pattern of CHINESE_CORE_ERROR_PATTERNS) {
+    const match = message.match(pattern.regex);
+    if (!match) continue;
+    const translated = String(i18n.t(pattern.key));
+    if (translated === pattern.key) continue;
+    const values = new Map<string, string>();
+    pattern.names.forEach((name, index) => values.set(name, match[index + 1] ?? ''));
+    return translated.replace(/\$\{([^}]+)\}/g, (_token, name: string) => values.get(name) ?? '');
+  }
+  return null;
+};
+
 export const translateErrorMessage = (message?: string): string => {
   if (!message) return message ?? '';
   // Core wraps conversion failures; translate the known prefix while keeping
   // unrecognized details intact for troubleshooting.
-  const conversionPrefix = 'Convert error! ';
-  if (message.startsWith(conversionPrefix)) {
+  const conversionPrefix = /^Convert error!\s+/;
+  if (conversionPrefix.test(message)) {
     return i18n.t('save.convertError', {
-      error: translateErrorMessage(message.slice(conversionPrefix.length)),
+      error: translateErrorMessage(message.replace(conversionPrefix, '')),
     });
   }
-  const key = CORE_ERROR_KEYS[message] ?? LITERAL_ERROR_KEYS[message];
-  return key ? i18n.t(key) : message;
+  const key =
+    CORE_ERROR_KEYS[message] ??
+    LITERAL_ERROR_KEYS[message] ??
+    EXTRA_LITERAL_ERROR_KEYS[message] ??
+    CHINESE_CORE_ERROR_KEYS[message] ??
+    REACT_CORE_ERROR_KEYS[message];
+  if (key) {
+    const translated = String(i18n.t(key));
+    return translated === key ? message : translated;
+  }
+  const unsupported = message.match(/^(.+) is not supported\.$/);
+  if (unsupported) {
+    return String(
+      i18n.t('coreErrors.formatNotSupported', {
+        formatName: getFormatDisplayName(unsupported[1], unsupported[1]),
+      }),
+    );
+  }
+  return translatePatternMessage(message) ?? message;
 };

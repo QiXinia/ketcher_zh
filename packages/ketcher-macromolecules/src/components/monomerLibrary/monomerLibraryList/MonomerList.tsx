@@ -16,6 +16,7 @@
 
 import { useEffect, useState } from 'react';
 import { MonomerGroup } from '../monomerLibraryGroup';
+import { getMonomerGroupTitle } from 'helpers/monomerGroupTitle';
 import { useAppSelector } from 'hooks';
 import { MonomerListContainer } from './styles';
 import { IMonomerListProps } from './types';
@@ -107,7 +108,7 @@ const MonomerList = ({
         return (
           <MonomerGroup
             key={groupTitle}
-            title={groups.length === 1 ? undefined : groupTitle}
+            title={groups.length === 1 ? undefined : getMonomerGroupTitle(groupTitle)}
             items={groupItems}
             libraryName={libraryName}
             onItemClick={onItemClick}
@@ -130,7 +131,7 @@ const MonomerList = ({
           return (
             <MonomerGroup
               key={`${group.groupTitle ?? 'ambiguous'}-${index}`}
-              title={group.groupTitle}
+              title={getMonomerGroupTitle(group.groupTitle)}
               items={group.groupItems}
               libraryName={libraryName}
               onItemClick={onItemClick}

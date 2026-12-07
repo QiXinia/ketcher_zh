@@ -21,6 +21,7 @@ import {
   Slice,
 } from '@reduxjs/toolkit';
 import { Group } from 'components/monomerLibrary/monomerLibraryList/types';
+import { i18n } from 'ketcher-react';
 
 import { IRnaPreset } from 'components/monomerLibrary/RnaBuilder/types';
 import {
@@ -261,7 +262,7 @@ export const selectAmbiguousMonomersInCategory = (
   if (libraryGroupName === MonomerGroups.BASES) {
     groupedAmbiguousMonomerLibraryItems = [
       {
-        groupTitle: 'Ambiguous Bases',
+        groupTitle: String(i18n.t('monomerLibrary.ambiguousBases')),
         groupItems: ambiguousMonomerLibraryItems.filter((libraryItem) => {
           return (
             isAmbiguousMonomerLibraryItem(libraryItem) &&
@@ -278,7 +279,7 @@ export const selectAmbiguousMonomersInCategory = (
         }),
       },
       {
-        groupTitle: 'Ambiguous DNA Bases',
+        groupTitle: String(i18n.t('monomerLibrary.ambiguousDnaBases')),
         groupItems: ambiguousMonomerLibraryItems.filter((libraryItem) => {
           return (
             isAmbiguousMonomerLibraryItem(libraryItem) &&
@@ -289,7 +290,7 @@ export const selectAmbiguousMonomersInCategory = (
         }),
       },
       {
-        groupTitle: 'Ambiguous RNA Bases',
+        groupTitle: String(i18n.t('monomerLibrary.ambiguousRnaBases')),
         groupItems: ambiguousMonomerLibraryItems.filter((libraryItem) => {
           return (
             isAmbiguousMonomerLibraryItem(libraryItem) &&
@@ -302,7 +303,7 @@ export const selectAmbiguousMonomersInCategory = (
     ];
   } else {
     groupedAmbiguousMonomerLibraryItems.push({
-      groupTitle: `Ambiguous ${libraryGroupName}`,
+      groupTitle: String(i18n.t('monomerLibrary.ambiguousGroup', { libraryGroupName })),
       groupItems: ambiguousMonomerLibraryItems,
     });
   }

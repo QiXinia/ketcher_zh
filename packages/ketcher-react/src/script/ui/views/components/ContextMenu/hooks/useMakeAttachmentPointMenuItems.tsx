@@ -6,6 +6,7 @@ import type { Editor } from 'src/script/editor';
 import assert from 'assert';
 import { Item } from 'react-contexify';
 import { Icon } from '../../../../../../components';
+import i18n from '../../../../../../i18n';
 import styles from '../ContextMenu.module.less';
 import type { ReactNode } from 'react';
 
@@ -79,7 +80,7 @@ const useMakeAttachmentPointMenuItems = ({
         data-testid="mark-as-leaving-group"
       >
         <Icon name="leavingGroup" className={styles.icon} />
-        Mark as leaving group
+        {i18n.t('contextMenu.markAsLeavingGroup')}
       </Item>,
     );
   }
@@ -103,7 +104,7 @@ const useMakeAttachmentPointMenuItems = ({
       key="mark-as-connection-point"
     >
       <Icon name="connectionPoint" className={styles.icon} />
-      Mark as connection point
+      {i18n.t('contextMenu.markAsConnectionPoint')}
     </Item>,
   );
 

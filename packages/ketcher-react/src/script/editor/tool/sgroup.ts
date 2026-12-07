@@ -14,6 +14,7 @@
  * limitations under the License.
  ***************************************************************************/
 
+import i18n from '../../../i18n';
 import {
   type Pool,
   Pile,
@@ -838,14 +839,14 @@ function createQueryComponentSGroup(
   const struct = editor.render.ctab.molecule;
   if (!selection.atoms && sg) {
     if (!sg.atoms) {
-      editor.errorHandler?.('Cannot convert to a query component');
+      editor.errorHandler?.(i18n.t('coreErrors.cannotConvertToQueryComponent'));
       return;
     }
     selection = { atoms: sg.atoms ?? [] };
   }
   if (checkOverlapping(struct, 'queryComponent', selection.atoms)) {
     editor.errorHandler?.(
-      'Cannot create a query component: one fragment can only be part of one query component',
+      i18n.t('coreErrors.cannotCreateQueryComponent'),
     );
   } else {
     return fromContextType(id, editor, newSg, selection);

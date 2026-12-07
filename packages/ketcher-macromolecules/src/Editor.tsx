@@ -20,6 +20,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useMemo,
   useState,
   RefObject,
 } from 'react';
@@ -27,7 +28,7 @@ import { Global, ThemeProvider } from '@emotion/react';
 import { createTheme } from '@mui/material/styles';
 import { merge } from 'lodash';
 import { I18nextProvider } from 'react-i18next';
-import { EditorClassName, i18n } from 'ketcher-react';
+import { EditorClassName, i18n, translateErrorMessage } from 'ketcher-react';
 import {
   BaseMonomer,
   CoreEditor,
@@ -121,7 +122,6 @@ import { FloatingTools } from 'components/FloatingTools';
 
 import './theme.less';
 
-const muiTheme = createTheme(muiOverrides);
 
 interface EditorProps {
   ketcherId: string;
@@ -151,6 +151,17 @@ function EditorContainer({
     ? merge(defaultTheme, theme)
     : defaultTheme;
 
+  const [, setLocaleVersion] = useState(0);
+  const locale = i18n.resolvedLanguage || i18n.language;
+  useEffect(() => {
+    const handleLanguageChanged = () => setLocaleVersion((version) => version + 1);
+    i18n.on('languageChanged', handleLanguageChanged);
+    return () => i18n.off('languageChanged', handleLanguageChanged);
+  }, []);
+  const muiTheme = useMemo(
+    () => createTheme({ ...muiOverrides, direction: i18n.dir(locale) === 'rtl' ? 'rtl' : 'ltr' }),
+    [locale],
+  );
   const mergedTheme: MergedThemeType = merge(muiTheme, {
     ketcher: editorTheme,
   });
@@ -454,7 +465,7 @@ function Editor({
           {errorTooltips.map((text, index) => (
             <StyledToast key={text}>
               <StyledToastContent data-testid={`error-tooltip-${index}`}>
-                {text}
+                {translateErrorMessage(text)}
               </StyledToastContent>
               <StyledIconButton
                 testId={`error-tooltip-close-${index}`}

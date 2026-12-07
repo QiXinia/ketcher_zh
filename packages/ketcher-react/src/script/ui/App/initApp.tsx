@@ -67,26 +67,32 @@ function initApp(
   store.dispatch(initMouseListener(element));
   store.dispatch(initResize());
 
-  appRoot.render(
-    <I18nextProvider i18n={i18n}>
-      <Provider store={store}>
-        <SettingsContext.Provider value={{ staticResourcesUrl }}>
-          <ErrorsContext.Provider
-            value={{ errorHandler: options.errorHandler }}
-          >
-            <AppContext.Provider
-              value={{
-                ketcherId,
-                prevKetcherId,
-              }}
+  const renderApp = () => {
+    appRoot.render(
+      <I18nextProvider i18n={i18n}>
+        <Provider store={store}>
+          <SettingsContext.Provider value={{ staticResourcesUrl }}>
+            <ErrorsContext.Provider
+              value={{ errorHandler: options.errorHandler }}
             >
-              <App togglerComponent={togglerComponent} />
-            </AppContext.Provider>
-          </ErrorsContext.Provider>
-        </SettingsContext.Provider>
-      </Provider>
-    </I18nextProvider>,
-  );
+              <AppContext.Provider
+                value={{
+                  ketcherId,
+                  prevKetcherId,
+                }}
+              >
+                <App togglerComponent={togglerComponent} />
+              </AppContext.Provider>
+            </ErrorsContext.Provider>
+          </SettingsContext.Provider>
+        </Provider>
+      </I18nextProvider>,
+    );
+  };
+
+  // App subscribes to i18next itself and keyed control clusters re-render on
+  // language change, so the editor instance and canvas stay mounted.
+  renderApp();
 
   return () => {
     store.dispatch(removeKeydownListener(element));

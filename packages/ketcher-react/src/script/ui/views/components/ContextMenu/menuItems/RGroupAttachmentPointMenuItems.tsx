@@ -11,6 +11,7 @@ import type Editor from 'src/script/editor';
 
 import HighlightMenu from 'src/script/ui/action/highlightColors/HighlightColors';
 import { ketcherProvider } from 'ketcher-core';
+import i18n from '../../../../../../i18n';
 
 const RGroupAttachmentPointMenuItems: FC<
   MenuItemsProps<RGroupAttachmentPointContextMenuProps>
@@ -43,11 +44,11 @@ const RGroupAttachmentPointMenuItems: FC<
         hidden={rgroupAttachmentPointHidden}
         onClick={handleEditRGroupAttachmentPoint}
       >
-        Edit...
+        {i18n.t('contextMenu.edit')}
       </Item>
       <HighlightMenu onHighlight={highlight} />
       <Item {...props} onClick={handleRemove}>
-        Remove
+        {i18n.t('contextMenu.remove')}
       </Item>
     </>
   );

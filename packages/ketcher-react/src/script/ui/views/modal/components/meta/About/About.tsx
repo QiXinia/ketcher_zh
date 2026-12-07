@@ -59,7 +59,7 @@ function AboutDialog(props: Readonly<AboutDialogProps>) {
       <div className={classes.headerContent}>
         <a href={props.overviewLink} target="_blank" rel="noopener noreferrer">
           <Logo />
-          <span className={classes.title}>Ketcher</span>
+          <span className={classes.title}>{i18n.t('about.ketcher')}</span>
         </a>
       </div>
       <div className={classes.body}>

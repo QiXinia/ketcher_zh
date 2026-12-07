@@ -22,6 +22,8 @@ import {
 } from './styles';
 import { IGroupBlockProps } from './types';
 import { groupNameToRnaEditorItemLabel } from './utils';
+import { getMonomerGroupTitle } from 'helpers/monomerGroupTitle';
+import { i18n } from 'ketcher-react';
 import { useAppSelector } from 'hooks';
 import { selectIsEditMode } from 'state/rna-builder';
 import GroupIcon from './GroupIcon';
@@ -51,10 +53,10 @@ export const GroupBlockWide = ({
         <GroupIcon name={iconName} selected={selected} empty={empty} />
         <TextContainer>
           <GroupName selected={selected}>
-            {groupNameToRnaEditorItemLabel[groupName]}
+            {getMonomerGroupTitle(groupNameToRnaEditorItemLabel[groupName])}
           </GroupName>
           <MonomerName empty={empty} selected={selected}>
-            {monomerName ?? 'Not selected'}
+            {monomerName ?? String(i18n.t('rnaBuilder.notSelected'))}
           </MonomerName>
         </TextContainer>
         {children}

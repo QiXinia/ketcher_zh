@@ -7,6 +7,7 @@ import { MonomerList } from './monomerLibraryList';
 import { RnaBuilder } from './RnaBuilder';
 import { IRnaPreset } from './RnaBuilder/types';
 import { TabsData } from 'components/shared/Tabs';
+import { i18n } from 'ketcher-react';
 
 export const tabsContent = (
   duplicatePreset: (preset?: IRnaPreset) => void,
@@ -14,7 +15,7 @@ export const tabsContent = (
 ): TabsData => [
   {
     caption: FavoriteStarSymbol,
-    tooltip: 'Favorites',
+    tooltip: String(i18n.t('monomerLibrary.favoritesTab')),
     component: MonomerList,
     testId: 'FAVORITES-TAB',
     props: {
@@ -24,7 +25,7 @@ export const tabsContent = (
     },
   },
   {
-    caption: 'Peptides',
+    caption: String(i18n.t('monomerLibrary.peptidesTab')),
     component: MonomerList,
     testId: 'PEPTIDES-TAB',
     props: {
@@ -32,7 +33,7 @@ export const tabsContent = (
     },
   },
   {
-    caption: 'RNA',
+    caption: String(i18n.t('monomerLibrary.rnaTab')),
     testId: 'RNA-TAB',
     component: RnaBuilder,
     props: {
@@ -42,7 +43,7 @@ export const tabsContent = (
     },
   },
   {
-    caption: 'CHEM',
+    caption: String(i18n.t('monomerLibrary.chemTab')),
     component: MonomerList,
     testId: 'CHEM-TAB',
     props: {

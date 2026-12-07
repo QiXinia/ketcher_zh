@@ -7,6 +7,7 @@ import {
   CompactGroupText,
 } from './styles';
 import { groupNameToRnaEditorItemLabel } from './utils';
+import { getMonomerGroupTitle } from 'helpers/monomerGroupTitle';
 import GroupIcon from './GroupIcon';
 import { PropsWithChildren } from 'react';
 
@@ -34,7 +35,7 @@ export const GroupBlockCompact = ({
         <CompactGroupConnection />
         <GroupIcon name={iconName} selected={selected} empty={empty} />
         <CompactGroupText selected={selected} empty={empty}>
-          {monomerName ?? groupNameToRnaEditorItemLabel[groupName]}
+          {monomerName ?? getMonomerGroupTitle(groupNameToRnaEditorItemLabel[groupName])}
         </CompactGroupText>
         {children}
       </>

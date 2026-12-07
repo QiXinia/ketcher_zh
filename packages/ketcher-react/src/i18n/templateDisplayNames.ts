@@ -45,7 +45,7 @@ const SUGAR_NAMES_ZH: Record<string, string> = {
   Psicose: '阿洛酮糖',
   Ribose: '核糖',
   Ribulose: '核酮糖',
-  Sorbose: '山梨酮糖',
+  Sorbose: '山梨糖',
   Tagatose: '塔格糖',
   Talose: '塔洛糖',
   Threose: '苏糖',
@@ -393,6 +393,31 @@ const isChineseLocale = () => getCurrentLocale().toLowerCase().startsWith('zh');
 const normalizeTemplateName = (name: string) =>
   name.replace(/\u00a0/g, ' ').trim();
 
+/**
+ * Ketcher catalog values win over the legacy Chinese TS tables. Template names
+ * are looked up as a flat object because SDF names contain dots; functional
+ * group symbols are dot-free and can use the regular i18next path.
+ */
+const getCatalogValue = (name: string): string | undefined => {
+  const language = getCurrentLocale();
+  if (!language) return undefined;
+  const bundle = i18n.getResourceBundle(language, 'translation') as
+    | { templateNames?: Record<string, string> }
+    | undefined;
+  const value = bundle?.templateNames?.[name];
+  return typeof value === 'string' && value.trim() ? value : undefined;
+};
+
+const getCatalogFunctionalGroupValue = (symbol: string): string | undefined => {
+  const language = getCurrentLocale();
+  if (!language) return undefined;
+  const bundle = i18n.getResourceBundle(language, 'translation') as
+    | { functionalGroups?: { names?: Record<string, string> } }
+    | undefined;
+  const value = bundle?.functionalGroups?.names?.[symbol];
+  return typeof value === 'string' && value.trim() ? value : undefined;
+};
+
 const translateSugarName = (name: string): string | undefined => {
   const openChainMatch = name.match(/^(D|L)-([A-Za-z]+)$/);
   if (openChainMatch) {
@@ -504,14 +529,26 @@ export const getLocalizedTemplateName = (
   name?: string,
   options?: TemplateDisplayOptions,
 ): string | undefined => {
-  if (!name || !isChineseLocale()) {
+  if (!name) {
     return undefined;
   }
 
   const normalizedName = normalizeTemplateName(name);
 
   if (options?.group === FUNCTIONAL_GROUPS) {
-    return FUNCTIONAL_GROUP_DISPLAY_NAMES_ZH_EN[normalizedName];
+    return (
+      getCatalogFunctionalGroupValue(normalizedName) ||
+      FUNCTIONAL_GROUP_DISPLAY_NAMES_ZH_EN[normalizedName]
+    );
+  }
+
+  const catalogName = getCatalogValue(normalizedName);
+  if (catalogName) {
+    return catalogName;
+  }
+
+  if (!isChineseLocale()) {
+    return undefined;
   }
 
   return (

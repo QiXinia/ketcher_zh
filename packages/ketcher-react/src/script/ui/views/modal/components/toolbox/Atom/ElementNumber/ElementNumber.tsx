@@ -16,6 +16,7 @@
 
 import { Elements } from 'ketcher-core';
 import { capitalize } from 'lodash/fp';
+import i18n from '../../../../../../../../i18n';
 
 interface ElementNumberProps {
   label: string;
@@ -30,7 +31,7 @@ const ElementNumber = (props: Props) => {
   return (
     <label>
       {/* eslint-disable jsx-a11y/label-has-associated-control */}
-      <span>Number</span>
+      <span>{i18n.t('atomProperties.number')}</span>
       <input
         type="text"
         readOnly

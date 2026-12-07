@@ -197,3 +197,71 @@ test('3.18 settings and windowed mode retain defaults, validation and live Chine
   assert.equal(schema.default.properties['valence-mode'].title, 'Valence mode');
   assert.equal(schema.default.properties['valence-mode'].enumNames[2], 'Default');
 });
+
+test('all 20 Ketcher locale catalogs share the complete chemical template surface', () => {
+  const flatten = (value, prefix = '', out = []) => {
+    for (const [key, entry] of Object.entries(value)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (entry && typeof entry === 'object' && !Array.isArray(entry)) flatten(entry, path, out);
+      else out.push([path, String(entry ?? '')]);
+    }
+    return out;
+  };
+  const en = require('../../packages/ketcher-react/src/i18n/locales/en.json');
+  const expected = flatten(en).map(([key]) => key).sort();
+  assert.equal(Object.keys(en.templateNames).length, 385);
+  assert.equal(Object.keys(en.functionalGroups.names).length, 62);
+  const locales = [
+    'en-US', 'en-GB', 'zh-CN', 'zh-HK', 'zh-TW', 'es-ES', 'es-419', 'fr-FR',
+    'de-DE', 'ru-RU', 'pt-BR', 'tr-TR', 'hi-IN', 'vi-VN', 'ja-JP', 'it-IT',
+    'th-TH', 'ko-KR', 'id-ID', 'ar-SA',
+  ];
+  for (const locale of locales) {
+    const catalog = require(`../../packages/ketcher-react/src/i18n/locales/${locale}.json`);
+    const actual = flatten(catalog).map(([key]) => key).sort();
+    assert.deepEqual(actual, expected, `${locale} key set drifted from en.json`);
+    assert.equal(Object.keys(catalog.templateNames).length, 385, `${locale} templateNames incomplete`);
+    assert.equal(Object.keys(catalog.functionalGroups.names).length, 62, `${locale} functionalGroups.names incomplete`);
+    for (const [key, value] of flatten(catalog)) {
+      assert.ok(String(value).trim(), `${locale} has an empty value for ${key}`);
+    }
+  }
+});
+
+test('Ketcher locale messages switch language with origin validation', async () => {
+  const window = new EventTargetStub();
+  window.location = { origin: 'https://chemwiki.test', search: '' };
+  const changes = [];
+  const i18n = {
+    resolvedLanguage: 'zh-CN',
+    language: 'zh-CN',
+    changeLanguage: async (language) => {
+      changes.push(language);
+      i18n.language = language;
+    },
+    on: () => {},
+  };
+  const document = { documentElement: { lang: 'zh-CN' } };
+  const language = loadSource('example/src/language.ts', {
+    'ketcher-react': {
+      i18n,
+      normalizeKetcherLanguage: (value) => (value === 'ja-JP' ? 'ja-JP' : 'en-US'),
+    },
+  }, { window, document });
+  const unsubscribe = language.subscribeToKetcherLanguageMessages();
+  window.dispatch('message', {
+    origin: 'https://evil.test',
+    data: { eventType: 'locale:change', data: { language: 'ja-JP' } },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(changes, []);
+  window.dispatch('message', {
+    origin: 'https://chemwiki.test',
+    data: { eventType: 'locale:change', data: { language: 'ja-JP' } },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(changes, ['ja-JP']);
+  assert.equal(document.documentElement.lang, 'ja-JP');
+  unsubscribe();
+  assert.equal(window.listeners.get('message').size, 0);
+});

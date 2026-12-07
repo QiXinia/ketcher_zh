@@ -20,7 +20,7 @@ import {
   RightToolbarContainer,
   TopToolbarContainer,
 } from '../views/toolbars';
-import { useCallback, useEffect, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { createTheme, Snackbar, ThemeProvider } from '@mui/material';
 import AppClipArea from '../views/AppClipArea';
 import { AppHiddenContainer } from './AppHidden';
@@ -50,6 +50,8 @@ import { fromAtom, fromBond, toAtom, toBond } from '../data/convert/structconv';
 import { updateOnlyChangedProperties } from '../state/modal/utils';
 import SGroupTool from '../../editor/tool/sgroup';
 import { prepareDataAttachment } from '../../editor/tool/dataAttachment';
+import i18n from '../../../i18n';
+import { translateErrorMessage } from '../../../i18n/helpers';
 
 interface QueryStructureOptions {
   atom?: {
@@ -206,7 +208,8 @@ interface AppCallProps {
   togglerComponent?: ReactElement;
 }
 
-const muiTheme = createTheme({
+const createAppTheme = (direction: 'ltr' | 'rtl') => createTheme({
+  direction,
   components: {
     MuiButtonBase: {
       defaultProps: {
@@ -221,7 +224,19 @@ type Props = AppCallProps;
 const App = (props: Props) => {
   const dispatch = useAppDispatch();
   const { checkServer } = props;
+  const [, setLocaleVersion] = useState(0);
+  const locale = i18n.resolvedLanguage || i18n.language;
+  const muiTheme = useMemo(
+    () => createAppTheme(i18n.dir(locale) === 'rtl' ? 'rtl' : 'ltr'),
+    [locale],
+  );
   const snackbarNotificationText = useSelector(selectSnackbarNotificationText);
+
+  useEffect(() => {
+    const handleLanguageChanged = () => setLocaleVersion((version) => version + 1);
+    i18n.on('languageChanged', handleLanguageChanged);
+    return () => i18n.off('languageChanged', handleLanguageChanged);
+  }, []);
 
   // Enable bidirectional sync between Redux and Core settings
   // This ensures settings changes in macromolecules mode are reflected in small molecules mode
@@ -367,12 +382,13 @@ const App = (props: Props) => {
         />
 
         <TopToolbarContainer
+          key={`top-${locale}`}
           className={classes.top}
           togglerComponent={props.togglerComponent}
         />
-        <LeftToolbarContainer className={classes.left} />
-        <BottomToolbarContainer className={classes.bottom} />
-        <RightToolbarContainer className={classes.right} />
+        <LeftToolbarContainer key={`left-${locale}`} className={classes.left} />
+        <BottomToolbarContainer key={`bottom-${locale}`} className={classes.bottom} />
+        <RightToolbarContainer key={`right-${locale}`} className={classes.right} />
 
         {
           // TODO suppressed after upgrade to react 19. Need to fix
@@ -380,8 +396,8 @@ const App = (props: Props) => {
           // @ts-ignore
           <AppClipArea />
         }
-        <AppModalContainer ketcherId={ketcherId} />
-        <AbbreviationLookupContainer />
+        <AppModalContainer key={`modal-${locale}`} ketcherId={ketcherId} />
+        <AbbreviationLookupContainer key={`abbrev-${locale}`} />
         <Snackbar
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
           open={Boolean(snackbarNotificationText)}
@@ -393,7 +409,7 @@ const App = (props: Props) => {
             data-testid="notification-banner"
           >
             <div className={classes.toastNotificationText}>
-              {snackbarNotificationText}
+              {translateErrorMessage(snackbarNotificationText)}
             </div>
             <IconButton
               iconName="close"

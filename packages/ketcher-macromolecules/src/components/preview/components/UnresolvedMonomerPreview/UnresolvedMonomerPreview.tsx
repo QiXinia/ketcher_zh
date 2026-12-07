@@ -1,4 +1,4 @@
-import { Icon } from 'ketcher-react';
+import { Icon, i18n } from 'ketcher-react';
 import { StyledContent } from './UnresolvedMonomerPreview.styles';
 
 interface Props {
@@ -9,7 +9,7 @@ const UnresolvedMonomerPreview = ({ testId }: Props) => {
   return (
     <StyledContent data-testid={testId}>
       <Icon name="questionMark" />
-      Unknown structure
+      {i18n.t('common.unknownStructure')}
     </StyledContent>
   );
 };

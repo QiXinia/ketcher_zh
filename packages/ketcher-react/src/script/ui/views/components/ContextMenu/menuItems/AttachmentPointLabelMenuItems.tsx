@@ -14,6 +14,7 @@ import {
 } from 'ketcher-core';
 import type Editor from '../../../../../editor';
 import assert from 'assert';
+import i18n from '../../../../../../i18n';
 
 const AttachmentPointLabelMenuItems = ({
   propsFromTrigger,
@@ -63,11 +64,11 @@ const AttachmentPointLabelMenuItems = ({
     <>
       <Item data-testid="edit-connection-point" onClick={handleEditClick}>
         <Icon name="editMenu" className={styles.icon} />
-        Edit connection point
+        {i18n.t('contextMenu.editConnectionPoint')}
       </Item>
       <Item data-testid="remove-assignment" onClick={handleRemoveClick}>
         <Icon name="deleteMenu" className={styles.icon} />
-        Remove assignment
+        {i18n.t('contextMenu.removeAssignment')}
       </Item>
     </>
   );

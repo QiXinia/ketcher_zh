@@ -31,6 +31,7 @@ import {
 } from 'state/rna-builder';
 import { selectIsSequenceEditInRNABuilderMode } from 'state/common';
 import clsx from 'clsx';
+import { i18n } from 'ketcher-react';
 
 export const RnaEditor = ({ duplicatePreset }) => {
   const activePreset = useAppSelector(selectActivePreset);
@@ -78,7 +79,7 @@ export const RnaEditor = ({ duplicatePreset }) => {
         onClick={expandEditor}
         data-testid="rna-builder-expand-button"
       >
-        RNA Builder
+        {i18n.t('rnaBuilder.title')}
         <ExpandIcon expanded={expanded} name="chevron" />
       </StyledHeader>
       {activePreset &&

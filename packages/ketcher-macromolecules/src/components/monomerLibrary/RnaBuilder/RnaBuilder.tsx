@@ -71,15 +71,17 @@ export const RnaBuilder = ({ libraryName, duplicatePreset, editPreset }) => {
         <Modal.Content>
           <div style={{ padding: '12px' }}>
             {uniqueNameError &&
-              `Preset with name "${uniqueNameError}" already exists. Please choose another name.`}
+              i18n.t('rnaBuilder.presetExists', { name: uniqueNameError })}
             {invalidPresetError &&
-              `Preset with name "${invalidPresetError}" can't be used. Because it is impossible to establish bonds between monomers. Edit it's structure or choose another one.`}
+              i18n.t('rnaBuilder.presetInvalid', { name: invalidPresetError })}
             {invalidPresetNameError &&
-              'The preset code must consist only of uppercase and lowercase letters, numbers, hyphens (-), underscores (_), and asterisks (*).'}
+              i18n.t('rnaBuilder.invalidPresetCode')}
           </div>
         </Modal.Content>
         <Modal.Footer>
-          <StyledButton onClick={closeErrorModal}>Close</StyledButton>
+          <StyledButton onClick={closeErrorModal}>
+            {i18n.t('dialog.close')}
+          </StyledButton>
         </Modal.Footer>
       </Modal>
     </RnaBuilderContainer>

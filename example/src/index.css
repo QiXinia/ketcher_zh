@@ -514,3 +514,140 @@ html[data-theme='dark']
   margin: 20px;
   box-shadow: 1px 4px 12px rgba(103, 104, 132, 0.18);
 }
+
+/* ChemWiki RTL chrome: mirror docks, keep toolbars and the canvas LTR. */
+html[dir='rtl'] body {
+  direction: rtl;
+}
+
+html[dir='rtl'] [class*='App-module_app'] {
+  direction: rtl;
+}
+
+html[dir='rtl'] [data-testid='top-toolbar'],
+html[dir='rtl'] [data-testid='bottom-toolbar'],
+html[dir='rtl'] [data-testid='left-toolbar'],
+html[dir='rtl'] [data-testid='right-toolbar'] {
+  direction: ltr;
+}
+
+html[dir='rtl'] [class*='App-module_canvas'],
+html[dir='rtl'] [data-testid='ketcher-canvas'],
+html[dir='rtl'] [class*='StructEditor-module_intermediateCanvas'],
+html[dir='rtl'] #root svg {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+html[dir='rtl'] [data-testid='left-toolbar'] {
+  margin-left: 0;
+  margin-right: 6px;
+  padding-right: 0;
+  padding-left: 5px;
+  align-items: flex-end;
+}
+
+html[dir='rtl'] [data-testid='right-toolbar'] {
+  margin-right: 0;
+  margin-left: 6px;
+  padding-left: 0;
+  padding-right: 5px;
+}
+
+html[dir='rtl'] [class*='Dialog-module_dialog'] {
+  text-align: start;
+}
+
+html[dir='rtl'] [class*='Dialog-module_header'] [class*='Dialog-module_buttonTop'] {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+html[dir='rtl'] input[type='checkbox'] + [class*='Input-module_checkbox'] {
+  margin-right: 0;
+  margin-left: 6px;
+}
+
+html[dir='rtl'] input[type='radio'] + [class*='Input-module_radioButton'] {
+  margin-right: 0;
+  margin-left: 8px;
+}
+
+html[dir='rtl'] input[type='checkbox'],
+html[dir='rtl'] input[type='radio'] {
+  margin-right: 0;
+  margin-left: 0.3em;
+}
+
+html[dir='rtl'] [class*='form-module_extraLabel'] {
+  margin-left: 0;
+  margin-right: 6px;
+}
+
+html[dir='rtl'] select {
+  background-position: 11px center !important;
+  padding-left: 24px !important;
+  padding-right: 8px !important;
+}
+
+html[dir='rtl'] input[type='search'] {
+  padding: 6px 35px 6px 6px;
+}
+
+html[dir='rtl'] [class*='template-lib-module_searchIcon'] {
+  left: auto;
+  right: 14px;
+}
+
+html[dir='rtl'] [class*='Input-module_slider'] span::before {
+  left: auto;
+  right: 1px;
+}
+
+html[dir='rtl'] [class*='Input-module_slider'] input:checked + span::before {
+  transform: translateX(-18px);
+}
+
+html[dir='rtl'] .contexify,
+html[dir='rtl'] [class*='ContextMenu-module_contextMenu'] {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir='rtl'] .contexify_rightSlot {
+  margin-right: 0;
+  margin-left: -15px;
+}
+
+html[dir='rtl'] .contexify .contexify_submenu {
+  right: 100%;
+  left: auto;
+}
+
+html[dir='rtl'] .contexify .contexify_submenu.contexify_submenu-right {
+  right: auto;
+  left: 100%;
+}
+
+html[dir='rtl'] .contexify_rightSlot svg {
+  transform: scaleX(-1);
+}
+
+html[dir='rtl'] [class*='TemplateTable-module_structTitle'] {
+  unicode-bidi: plaintext;
+}
+
+html[dir='rtl'] input[type='text'],
+html[dir='rtl'] input[type='number'],
+html[dir='rtl'] textarea {
+  unicode-bidi: plaintext;
+}
+
+html[lang^='ar'] body,
+html[lang^='ar'] button,
+html[lang^='ar'] input,
+html[lang^='ar'] [role='menuitem'],
+html[lang^='ar'] [role='dialog'] {
+  letter-spacing: normal;
+}

@@ -24,6 +24,7 @@ import {
   isClipboardAPIAvailable,
   notifyCopyCut,
 } from 'ketcher-core';
+import i18n from '../../../../i18n';
 
 const ieCb: DataTransfer | undefined =
   typeof window !== 'undefined'
@@ -237,7 +238,7 @@ class ClipArea extends Component<ClipAreaProps> {
               }
             } else {
               window.ketcher?.editor?.errorHandler?.(
-                "Your browser doesn't support pasting clipboard content via Ctrl-Alt-V. Please use Google Chrome browser or load SMARTS structure from .smarts file instead.",
+                String(i18n.t('infoModal.pasteUnsupported')),
               );
             }
           })();

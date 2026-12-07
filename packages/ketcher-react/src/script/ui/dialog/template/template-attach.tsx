@@ -319,10 +319,12 @@ class Attach extends Component<AttachProps> {
     });
     const dialogTitle =
       this.mode === 'save'
-        ? i18n.t('templates.saveToTemplates')
+        ? i18n.t('save.saveToTemplates')
         : i18n.t('templates.templateEdit');
-    const warningObject =
-      this.mode === 'save' ? 'Templates' : 'Edited templates';
+    const warningKey =
+      this.mode === 'save'
+        ? 'templates.localStorageWarning'
+        : 'templates.localStorageWarningEdited';
 
     return (
       <TemplateEditDialog
@@ -334,14 +336,8 @@ class Attach extends Component<AttachProps> {
         needMargin={false}
       >
         <Message>
-          <div>
-            {warningObject} are saved locally and cannot be accessed on
-            different browsers or computers.
-          </div>
-          <div>
-            Be aware that other users of the same computer and browser can
-            access them as well.
-          </div>
+          <div>{i18n.t(warningKey)}</div>
+          <div>{i18n.t('templates.localStorageWarningShared')}</div>
         </Message>
         <Form
           schema={attachSchema}
@@ -376,8 +372,8 @@ class Attach extends Component<AttachProps> {
             />
             <span>{i18n.t('template.selectedAttachmentPoints')}</span>
             <AttachmentOutput data-testid="attach-output">
-              Atom ID: <strong>{atomid}</strong> Bond ID:{' '}
-              <strong>{bondid}</strong>
+              {i18n.t('template.atomId')} <strong>{atomid}</strong>{' '}
+              {i18n.t('template.bondId')} <strong>{bondid}</strong>
             </AttachmentOutput>
             <Buttons>
               <CancelButton

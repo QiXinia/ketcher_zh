@@ -4,6 +4,7 @@ import {
   MonomerPreviewText,
   MonomerPreviewTitle,
 } from './MonomerPreviewProperties.styles';
+import { i18n } from 'ketcher-react';
 
 type RowItem = { label: string; text: string };
 
@@ -28,7 +29,7 @@ export default function MonomerPreviewProperties({
 }: MonomerPreviewProps) {
   const rows: RowItem[] = [
     ...(idtAliasesText ? [{ label: 'IDT', text: idtAliasesText }] : []),
-    ...(axoLabsText ? [{ label: 'AxoLabs', text: axoLabsText }] : []),
+    ...(axoLabsText ? [{ label: String(i18n.t('monomerPreview.axoLabs')), text: axoLabsText }] : []),
     ...(helmText
       ? [{ label: 'HELM', text: stripSquareBrackets(helmText) }]
       : []),
@@ -36,7 +37,7 @@ export default function MonomerPreviewProperties({
       ? [{ label: 'BILN', text: stripSquareBrackets(bilnText) }]
       : []),
     ...(modificationTypeText
-      ? [{ label: 'Modification type', text: modificationTypeText }]
+      ? [{ label: String(i18n.t('monomerPreview.modificationType')), text: modificationTypeText }]
       : []),
   ];
 

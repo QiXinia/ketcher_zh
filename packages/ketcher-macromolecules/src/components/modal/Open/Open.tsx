@@ -123,26 +123,29 @@ const FASTA = 'fasta';
 const ONE_LETTER = 'one-letter';
 const THREE_LETTER = 'three-letter';
 
+const localizeOptions = (list: Array<Option>): Array<Option> =>
+  list.map((option) => ({ ...option, label: String(i18n.t(option.label)) }));
+
 const options: Array<Option> = [
-  { id: 'ket', label: 'Ket Format' },
-  { id: 'mol', label: 'MDL Molfile V3000' },
-  { id: 'seq', label: 'Sequence' },
-  { id: 'fasta', label: 'FASTA' },
-  { id: 'idt', label: 'IDT' },
-  { id: 'axo-labs', label: 'AxoLabs' },
-  { id: 'helm', label: 'HELM' },
-  { id: 'biln', label: 'BILN' },
+  { id: 'ket', label: 'open.formatKet' },
+  { id: 'mol', label: 'open.formatMolfile' },
+  { id: 'seq', label: 'open.formatSequence' },
+  { id: 'fasta', label: 'open.formatFasta' },
+  { id: 'idt', label: 'open.formatIdt' },
+  { id: 'axo-labs', label: 'open.formatAxoLabs' },
+  { id: 'helm', label: 'open.formatHelm' },
+  { id: 'biln', label: 'open.formatBiln' },
 ];
 
 const additionalOptions: Array<Option> = [
-  { id: RNA, label: 'RNA' },
-  { id: 'dna', label: 'DNA' },
-  { id: PEPTIDE, label: 'Peptide' },
+  { id: RNA, label: 'open.typeRna' },
+  { id: 'dna', label: 'open.typeDna' },
+  { id: PEPTIDE, label: 'open.typePeptide' },
 ];
 
 const peptideLettersFormatOptions: Array<Option> = [
-  { id: ONE_LETTER, label: '1-letter code' },
-  { id: THREE_LETTER, label: '3-letter code' },
+  { id: ONE_LETTER, label: 'open.oneLetterCode' },
+  { id: THREE_LETTER, label: 'open.threeLetterCode' },
 ];
 
 const inputFormats = macromoleculesFilesInputFormats;
@@ -417,7 +420,7 @@ const Open = ({ isModalOpen, onClose }: RequiredModalProps) => {
     <OpenFooter>
       <FooterSelectorContainer>
         <FooterFormatSelector
-          options={options}
+          options={localizeOptions(options)}
           currentSelection={formatSelection}
           selectionHandler={setFormatSelection}
           customStylesForExpanded={stylesForExpanded}
@@ -425,7 +428,7 @@ const Open = ({ isModalOpen, onClose }: RequiredModalProps) => {
         />
         {formatSelection === SEQ || formatSelection === FASTA ? (
           <FooterSequenceSelector
-            options={additionalOptions}
+            options={localizeOptions(additionalOptions)}
             currentSelection={additionalSelection}
             selectionHandler={setAdditionalSelection}
             customStylesForExpanded={stylesForExpanded}
@@ -435,7 +438,7 @@ const Open = ({ isModalOpen, onClose }: RequiredModalProps) => {
         ) : null}
         {formatSelection === SEQ && additionalSelection === PEPTIDE ? (
           <FooterPeptideLettersSelector
-            options={peptideLettersFormatOptions}
+            options={localizeOptions(peptideLettersFormatOptions)}
             currentSelection={peptideLettersFormatSelection}
             selectionHandler={setPeptideLettersFormatSelection}
             testId="dropdown-select-peptide-letters-format"

@@ -19,6 +19,7 @@ import {
   getEditAllInstancesInitialValues,
   getEditInstanceInitialValues,
 } from '../../MonomerCreationWizard/MonomerCreationWizard.utils';
+import i18n from '../../../../../../i18n';
 
 const MacromoleculeMenuItems = (
   props: MenuItemsProps<MacromoleculeContextMenuProps>,
@@ -33,11 +34,11 @@ const MacromoleculeMenuItems = (
     functionalGroups?.every((fg) => !canExpandMonomer(fg)) ?? false;
 
   const expandText = multipleMonomersSelected
-    ? 'Expand monomers'
-    : 'Expand monomer';
+    ? i18n.t('contextMenu.expandMonomers')
+    : i18n.t('contextMenu.expandMonomer');
   const collapseText = multipleMonomersSelected
-    ? 'Collapse monomers'
-    : 'Collapse monomer';
+    ? i18n.t('contextMenu.collapseMonomers')
+    : i18n.t('contextMenu.collapseMonomer');
   const editInstanceDisabled =
     multipleMonomersSelected ||
     !(sgroup instanceof MonomerMicromolecule) ||
@@ -87,15 +88,14 @@ const MacromoleculeMenuItems = (
         onClick={() => handleEdit()}
         disabled={editInstanceDisabled}
       >
-        Edit Instance
-      </Item>
-      <Item
+        {i18n.t('contextMenu.editInstance')}
+      </Item>      <Item
         {...props}
         data-testid="Edit All Instances-option"
         onClick={() => handleEdit(true)}
         disabled={editInstanceDisabled}
       >
-        Edit All Instances
+        {i18n.t('contextMenu.editAllInstances')}
       </Item>
       <Item
         {...props}

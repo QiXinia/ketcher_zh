@@ -58,7 +58,7 @@ export function About({
           <div className="headerContent">
             <a href={OVERVIEW_URL} target="_blank" rel="noopener noreferrer">
               <Logo />
-              <span className="title">Ketcher</span>
+              <span className="title">{i18n.t('about.ketcher')}</span>
             </a>
           </div>
           <div className="body">
@@ -91,13 +91,13 @@ export function About({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    EPAM Life Sciences
+                    {i18n.t('about.epamLifeSciences')}
                   </a>
                 </dt>
               </div>
               <div className="indigoVersion">
                 <a href={INDIGO_URL} target="_blank" rel="noopener noreferrer">
-                  Indigo Toolkit
+                  {i18n.t('about.indigoToolkit')}
                 </a>
               </div>
               <div data-testid="build-indigo-version">

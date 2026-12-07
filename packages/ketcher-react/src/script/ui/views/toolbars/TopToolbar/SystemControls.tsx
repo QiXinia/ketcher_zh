@@ -96,7 +96,7 @@ export const SystemControls = ({
         testId="settings-button"
       />
       <TopToolbarIconButton
-        title={`Help (${shortcutStr(['?', '&', 'Shift+/'])})`}
+        title={String(i18n.t('topToolbar.helpShortcut', { shortcut: shortcutStr(['?', '&', 'Shift+/']) }))}
         onClick={onHelp}
         iconName="help"
         disabled={disabledButtons.includes('help')}

@@ -62,9 +62,10 @@ import { IconButton } from 'components';
 import type { ThunkDispatch } from 'redux-thunk';
 import type { AnyAction } from 'redux';
 import i18n from '../../../../../../../i18n';
+import { getFormatDisplayName } from '../../../../../../../i18n/helpers';
 
 const saveSchema = {
-  title: i18n.t('save.title'),
+  get title() { return i18n.t('save.title'); },
   type: 'object',
   properties: {
     filename: {
@@ -79,11 +80,13 @@ const saveSchema = {
       },
     },
     format: {
-      title: i18n.t('save.fileFormat'),
+      get title() { return i18n.t('save.fileFormat'); },
       enum: Object.keys(formatProperties),
-      enumNames: Object.keys(formatProperties).map(
-        (format) => formatProperties[format].name,
-      ),
+      get enumNames() {
+        return Object.keys(formatProperties).map(
+          (format) => getFormatDisplayName(format, formatProperties[format].name),
+        );
+      },
     },
   },
 };
@@ -297,7 +300,7 @@ class SaveDialog extends Component<SaveDialogProps, SaveDialogState> {
           const formatProps = this.isImageFormat(format)
             ? getPropertiesByImgFormat(format)
             : getPropertiesByFormat(format as SupportedFormat);
-          return formatProps?.name;
+          return getFormatDisplayName(format, formatProps?.name);
         }),
       },
     );

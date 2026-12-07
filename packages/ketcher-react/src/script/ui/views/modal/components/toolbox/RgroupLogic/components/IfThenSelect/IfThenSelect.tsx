@@ -20,6 +20,7 @@ import classes from './IfThenSelect.module.less';
 import { useFormContext } from '../../../../../../../../../hooks';
 import Select from '../../../../../../../component/form/Select';
 import { getSelectOptionsFromSchema } from '../../../../../../../utils';
+import i18n from '../../../../../../../../../i18n';
 
 type Props = Pick<RgroupLogicProps, 'label' | 'rgroupLabels' | 'name'>;
 
@@ -29,13 +30,13 @@ const IfThenSelect = (props: Props) => {
   const desc = {
     title: schema.properties?.[name ?? '']?.title,
     enum: [0],
-    enumNames: ['Always'],
+    enumNames: [String(i18n.t('rgroup.always'))],
   };
 
   rgroupLabels.forEach((rgroupLabel) => {
     if (label !== rgroupLabel) {
       desc.enum.push(rgroupLabel);
-      desc.enumNames.push(`IF R${label} THEN R${rgroupLabel}`);
+      desc.enumNames.push(String(i18n.t('rgroup.ifThen', { label, rgroupLabel })));
     }
   });
 

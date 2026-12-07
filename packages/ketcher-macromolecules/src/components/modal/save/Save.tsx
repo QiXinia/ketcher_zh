@@ -51,16 +51,16 @@ import { useAppDispatch } from 'hooks';
 import { openErrorModal } from 'state/modal';
 // TODO: Make it type safe by using `SupportedFormats` as id
 const options: Array<Option> = [
-  { id: 'ket', label: 'Ket Format' },
-  { id: 'mol', label: 'MDL Molfile V3000' },
-  { id: 'sequence', label: 'Sequence (1-letter code)' },
-  { id: 'sequence-3-letter', label: 'Sequence (3-letter code)' },
-  { id: 'fasta', label: 'FASTA' },
-  { id: 'idt', label: 'IDT' },
-  { id: 'axo-labs', label: 'AxoLabs' },
-  { id: 'svg', label: 'SVG Document' },
-  { id: 'helm', label: 'HELM' },
-  { id: 'biln', label: 'BILN' },
+  { id: 'ket', label: 'formatProperties.ket' },
+  { id: 'mol', label: 'formatProperties.molV3000' },
+  { id: 'sequence', label: 'formatProperties.sequence-1-letter' },
+  { id: 'sequence-3-letter', label: 'formatProperties.sequence-3-letter' },
+  { id: 'fasta', label: 'formatProperties.fasta' },
+  { id: 'idt', label: 'formatProperties.idt' },
+  { id: 'axo-labs', label: 'formatProperties.axoLabs' },
+  { id: 'svg', label: 'formatProperties.svg' },
+  { id: 'helm', label: 'formatProperties.helm' },
+  { id: 'biln', label: 'formatProperties.biln' },
 ];
 
 const formatDetector = {
@@ -236,6 +236,11 @@ export const Save = ({
     }
   }, [currentFileFormat]);
 
+  const localizedOptions = options.map((option) => ({
+    ...option,
+    label: String(i18n.t(option.label)),
+  }));
+
   return (
     <StyledModal
       title={i18n.t('save.title')}
@@ -251,13 +256,13 @@ export const Save = ({
                 value={currentFileName}
                 id="filename"
                 onChange={handleInputChange}
-                label="File name:"
+                label={i18n.t('save.fileName')}
                 data-testid="filename-input"
               />
             </div>
             <StyledDropdown
-              label="File format:"
-              options={options}
+              label={i18n.t('save.fileFormat')}
+              options={localizedOptions}
               currentSelection={currentFileFormat}
               selectionHandler={handleSelectChange}
               customStylesForExpanded={stylesForExpanded}

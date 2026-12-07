@@ -25,14 +25,14 @@ import i18n from '../../../../../../../i18n';
 type Props = BaseProps & BaseCallProps;
 
 export const automapSchema = {
-  title: 'Reaction Auto-Mapping',
+  get title() { return i18n.t('automap.title'); },
   type: 'object',
   required: ['mode'],
   properties: {
     mode: {
-      title: 'Mode',
+      get title() { return i18n.t('automap.mode'); },
       enum: ['discard', 'keep', 'alter', 'clear'],
-      enumNames: ['Discard', 'Keep', 'Alter', 'Clear'],
+      get enumNames() { return [i18n.t('automap.modeOptions.discard'), i18n.t('automap.modeOptions.keep'), i18n.t('automap.modeOptions.alter'), i18n.t('automap.modeOptions.clear')]; },
       default: 'discard',
     },
   },

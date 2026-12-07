@@ -13,19 +13,29 @@ import {
   initializeKetcherTheme,
   subscribeToKetcherThemeMessages,
 } from './theme';
+import {
+  initializeKetcherLanguage,
+  subscribeToKetcherLanguageMessages,
+} from './language';
 
 initializeKetcherTheme();
 subscribeToKetcherThemeMessages();
 
 const container = document.getElementById('root');
 const root = createRoot(container as HTMLElement);
-root.render(
-  <BrowserRouter>
-    <Routes>
-      <Route path="/closable" element={<ClosableApp />} />
-      <Route path="/popup" element={<PopupApp />} />
-      <Route path="/duo" element={<DuoApp />} />
-      <Route path="*" element={<App />} />
-    </Routes>
-  </BrowserRouter>,
-);
+const renderApp = () => {
+  root.render(
+    <BrowserRouter>
+      <Routes>
+        <Route path="/closable" element={<ClosableApp />} />
+        <Route path="/popup" element={<PopupApp />} />
+        <Route path="/duo" element={<DuoApp />} />
+        <Route path="*" element={<App />} />
+      </Routes>
+    </BrowserRouter>,
+  );
+};
+
+initializeKetcherLanguage();
+subscribeToKetcherLanguageMessages();
+renderApp();

@@ -141,7 +141,7 @@ export const PresetPhosphateFilterPopup: React.FC<Props> = ({ onClose }) => {
           data-testid="preset-filter-reset"
         />
         <FilterPopupActionButton
-          label="Set"
+          label={String(i18n.t('common.set'))}
           clickHandler={handleSet}
           data-testid="preset-filter-set"
         />

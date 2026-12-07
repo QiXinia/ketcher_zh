@@ -20,5 +20,14 @@ export * from './constants';
 export * from './components';
 export * from './utils';
 export { AppContext } from './contexts';
-export { default as i18n } from './i18n';
-export { translateErrorMessage, translateErrorTitle } from './i18n/helpers';
+export {
+  default as i18n,
+  KETCHER_SUPPORTED_LANGUAGES,
+  normalizeKetcherLanguage,
+} from './i18n';
+export type { KetcherLanguage } from './i18n';
+export {
+  getFormatDisplayName,
+  translateErrorMessage,
+  translateErrorTitle,
+} from './i18n/helpers';

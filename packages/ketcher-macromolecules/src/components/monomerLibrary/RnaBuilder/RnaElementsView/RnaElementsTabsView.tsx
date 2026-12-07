@@ -19,6 +19,7 @@ import {
 import { MonomerGroups } from '../../../../constants';
 import clsx from 'clsx';
 import { Icon, IconName, i18n } from 'ketcher-react';
+import { getMonomerGroupTitle } from 'helpers/monomerGroupTitle';
 import {
   RnaBuilderPresetsItem,
   selectActiveMonomerKey,
@@ -77,7 +78,8 @@ const RnaElementsTabsView = ({
             (acc, group) => acc + (group.groupItems.length || 0),
             0,
           );
-          const caption = selected ? `${groupName} (${quantity})` : null;
+          const groupTitle = getMonomerGroupTitle(groupName);
+          const caption = selected ? `${groupTitle} (${quantity})` : null;
 
           return (
             <RnaTabWrapper
@@ -86,7 +88,7 @@ const RnaElementsTabsView = ({
             >
               <RnaTab
                 label={caption}
-                title={groupName}
+                title={groupTitle}
                 selected={selected}
                 icon={<Icon name={iconName as IconName} />}
                 onClick={() => dispatch(setActiveRnaBuilderItem(groupName))}

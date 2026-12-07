@@ -2015,14 +2015,14 @@ const MonomerCreationWizardInternal = ({
             onClick={handleDiscard}
             data-testid="discard-button"
           >
-            Discard
+            {i18n.t('dialog.discard')}
           </button>
           <button
             className={styles.buttonSubmit}
             onClick={handleSubmit}
             data-testid="submit-button"
           >
-            Submit
+            {i18n.t('dialog.submit')}
           </button>
         </div>
       </div>

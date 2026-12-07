@@ -23,6 +23,7 @@ import {
 import { SequenceType } from 'ketcher-core';
 import styled from '@emotion/styled';
 import { ButtonGroup, Button, Box } from '@mui/material';
+import { i18n } from 'ketcher-react';
 import { setSelectedTabIndex } from 'state/library';
 import { LIBRARY_TAB_INDEX, MONOMER_TYPES } from 'src/constants';
 import {
@@ -127,7 +128,7 @@ export const SequenceTypeGroupButton = () => {
       <ButtonGroup disabled={isDisabled}>
         <SequenceTypeButton
           data-testid={`${SequenceType.RNA}Btn`}
-          title="RNA (Ctrl+Alt+R)"
+          title={String(i18n.t('tools.rnaSequenceType'))}
           variant={
             activeSequenceType === SequenceType.RNA ? 'contained' : 'outlined'
           }
@@ -137,7 +138,7 @@ export const SequenceTypeGroupButton = () => {
         </SequenceTypeButton>
         <SequenceTypeButton
           data-testid={`${SequenceType.DNA}Btn`}
-          title="DNA (Ctrl+Alt+D)"
+          title={String(i18n.t('tools.dnaSequenceType'))}
           variant={
             activeSequenceType === SequenceType.DNA ? 'contained' : 'outlined'
           }
@@ -147,7 +148,7 @@ export const SequenceTypeGroupButton = () => {
         </SequenceTypeButton>
         <SequenceTypeButton
           data-testid={`${SequenceType.PEPTIDE}Btn`}
-          title="Peptides (Ctrl+Alt+P)"
+          title={String(i18n.t('tools.peptidesSequenceType'))}
           variant={
             activeSequenceType === SequenceType.PEPTIDE
               ? 'contained'

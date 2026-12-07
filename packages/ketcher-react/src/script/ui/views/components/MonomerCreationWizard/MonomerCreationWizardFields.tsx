@@ -279,7 +279,7 @@ const MonomerCreationWizardFields = (
                 }
                 data-testid="modification-types-accordion"
               >
-                Modification
+                {i18n.t('monomerWizard.modification')}
               </AccordionSummary>
               <AccordionDetails>
                 {modificationTypes.map((modificationType, idx) => (
@@ -319,7 +319,7 @@ const MonomerCreationWizardFields = (
                   disabled={modificationTypes.length >= MAX_MODIFICATION_TYPES}
                   data-testid="add-modification-type-button"
                 >
-                  Add modification type
+                  {i18n.t('monomerWizard.addModificationType')}
                 </button>
               </AccordionDetails>
             </Accordion>
@@ -346,7 +346,7 @@ const MonomerCreationWizardFields = (
                 }
                 data-testid="aliases-accordion"
               >
-                Aliases
+                {i18n.t('monomerWizard.aliases')}
               </AccordionSummary>
               <AccordionDetails>
                 {displayHelmAlias && (

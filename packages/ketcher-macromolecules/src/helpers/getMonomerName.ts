@@ -1,4 +1,5 @@
 import { AmbiguousMonomer, BaseMonomer, KetMonomerClass } from 'ketcher-core';
+import { i18n } from 'ketcher-react';
 
 const DNA_TEMPLATE_NAME_PART = 'thymine';
 const RNA_TEMPLATE_NAME_PART = 'uracil';
@@ -17,20 +18,20 @@ const getAmbiguousMonomerName = (monomer: AmbiguousMonomer): string => {
     );
 
     if (isDNA) {
-      return label === 'N' ? 'Any DNA base' : 'Ambiguous DNA Base';
+      return String(i18n.t(label === 'N' ? 'monomerPreview.anyDnaBase' : 'monomerPreview.ambiguousDnaBase'));
     }
     if (isRNA) {
-      return label === 'N' ? 'Any RNA Base' : 'Ambiguous RNA Base';
+      return String(i18n.t(label === 'N' ? 'monomerPreview.anyRnaBase' : 'monomerPreview.ambiguousRnaBase'));
     }
     // Generic ambiguous base (M, R, S, V)
-    return 'Ambiguous Base';
+    return String(i18n.t('monomerPreview.ambiguousBase'));
   }
 
   if (monomerClass === KetMonomerClass.AminoAcid) {
-    return label === 'X' ? 'Any Amino acid' : 'Ambiguous Amino acid';
+    return String(i18n.t(label === 'X' ? 'monomerPreview.anyAminoAcid' : 'monomerPreview.ambiguousAminoAcid'));
   }
 
-  return `Ambiguous ${monomerClass}`;
+  return String(i18n.t('monomerPreview.ambiguousMonomer', { monomerClass }));
 };
 
 const getMonomerName = (monomer: BaseMonomer) => {

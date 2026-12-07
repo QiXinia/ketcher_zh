@@ -41,7 +41,7 @@ import {
 } from './styles';
 import { Icon, i18n } from 'ketcher-react';
 
-const COPY = '_Copy';
+const getCopySuffix = () => String(i18n.t('monomerLibrary.copySuffix'));
 
 type Props = {
   toggleLibraryVisibility: VoidFunction;
@@ -70,14 +70,14 @@ const MonomerLibrary = ({ toggleLibraryVisibility }: Props) => {
 
   const duplicatePreset = useCallback(
     (preset?: IRnaPreset) => {
-      let name = `${preset?.name}${COPY}`;
+      let name = `${preset?.name}${getCopySuffix()}`;
       let presetWithSameName: IRnaPreset | undefined;
 
       do {
         presetWithSameName = presetsRef.current.find(
           (preset) => preset.name === name,
         );
-        if (presetWithSameName) name += COPY;
+        if (presetWithSameName) name += getCopySuffix();
       } while (presetWithSameName);
 
       if (presetWithSameName) {
@@ -85,7 +85,7 @@ const MonomerLibrary = ({ toggleLibraryVisibility }: Props) => {
         return;
       }
 
-      const nameToSet = presetWithSameName ? `${name}${COPY}` : name;
+      const nameToSet = presetWithSameName ? `${name}${getCopySuffix()}` : name;
       const duplicatedPreset = {
         ...preset,
         name: nameToSet,
