@@ -1,6 +1,6 @@
 import 'ketcher-react/dist/index.css';
 import { StrictMode, useEffect, useState } from 'react';
-import { Editor, InfoModal } from 'ketcher-react';
+import { Editor, InfoModal, i18n } from 'ketcher-react';
 import { Ketcher, StructServiceProvider } from 'ketcher-core';
 import { getStructServiceProvider } from './utils';
 import {
@@ -29,7 +29,7 @@ const DuoApp = () => {
   }, []);
 
   if (!structServiceProvider1 || !structServiceProvider2) {
-    return <div>Loading...</div>;
+    return <div>{i18n.t('common.loading')}</div>;
   }
 
   return (

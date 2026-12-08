@@ -292,7 +292,8 @@
     "explicitHydrogens": "Añadir/eliminar hidrógenos explícitos",
     "viewer3D": "Visor 3D",
     "helpWithShortcut": "Ayuda (?)",
-    "helpShortcut": "Ayuda ({{shortcut}})"
+    "helpShortcut": "Ayuda ({{shortcut}})",
+    "history": "Historial"
   },
   "dialog": {
     "ok": "Aceptar",
@@ -1024,7 +1025,8 @@
     "loading": "Cargando...",
     "alreadyInUse": "Ya está en uso",
     "set": "Establecer",
-    "unknownStructure": "Estructura desconocida"
+    "unknownStructure": "Estructura desconocida",
+    "showEmpty": "Mostrar vacío"
   },
   "periodicTable": {
     "single": "Individual",
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "No se puede convertir en un componente de consulta",
     "cannotCreateQueryComponent": "No se puede crear un componente de consulta: un fragmento solo puede formar parte de un componente de consulta",
     "sequenceTypeRecognition": "Error durante el reconocimiento del tipo de secuencia (ARN, ADN o péptido)",
-    "formatNotSupported": "{{formatName}} no es compatible."
+    "formatNotSupported": "{{formatName}} no es compatible.",
+    "fixedBondLengthPositive": "La longitud de enlace fija debe ser un número finito positivo",
+    "fixedBondAngleRange": "El ángulo de enlace fijo debe estar entre 0 y 180 grados",
+    "finishRnaBuilderBeforeReplace": "Termine de editar la secuencia del RNA Builder antes de reemplazar el documento",
+    "fastaSequenceType": "El tipo de secuencia FASTA debe ser PEPTIDE, RNA o DNA",
+    "monomerLibraryMacroOnly": "No se permite actualizar la biblioteca de monómeros en modo de moléculas pequeñas; cambie al modo de macromoléculas",
+    "unknownPreset": "Preajuste desconocido: ${name}",
+    "settingsImportFailed": "Error al importar la configuración: ${error}",
+    "structureConversionFailed": "Error al convertir la estructura al formato ${format}: ${error}",
+    "macroHelmInsertUnavailable": "No se pueden insertar monómeros HELM mientras el editor de macromoléculas está activo. Salga del editor de macromoléculas e inténtelo de nuevo.",
+    "helmMonomerNotFound": "No se encontró el monómero HELM \"${normalizedKey}\". Compruebe que la clave del monómero es correcta.",
+    "macroBioDrawInsertUnavailable": "No se pueden insertar formas de BioDraw mientras el editor de macromoléculas está activo. Salga del editor de macromoléculas e inténtelo de nuevo.",
+    "macroDiagramInsertUnavailable": "No se pueden insertar diagramas profesionales mientras el editor de macromoléculas está activo. Salga del editor de macromoléculas e inténtelo de nuevo.",
+    "macroFrameInsertUnavailable": "No se pueden insertar marcos mientras el editor de macromoléculas está activo. Salga del editor de macromoléculas e inténtelo de nuevo.",
+    "unknownBioShape": "Forma de BioDraw desconocida \"${shape}\". Valores disponibles: ${options}",
+    "unknownDiagram": "Diagrama profesional desconocido \"${kind}\". Valores disponibles: ${options}",
+    "unknownChemicalSymbol": "Símbolo químico desconocido \"${symbol}\"",
+    "unknownFrameType": "Tipo de marco desconocido \"${kind}\". Valores disponibles: ${options}",
+    "unknownStackOrder": "Orden de apilamiento desconocido \"${order}\". Valores disponibles: ${options}",
+    "unknownNudgeDirection": "Dirección de desplazamiento desconocida \"${direction}\". Valores disponibles: left, right, up, down",
+    "scaleFactorPositive": "El factor de escala debe ser un número finito positivo",
+    "atomIndexOutOfRange": "Índice de átomo fuera de rango para la lista de átomos",
+    "reactionWithRGroupsUnsupported": "Las reacciones con grupos R no son compatibles por el momento",
+    "invalidSgroupsOmitted": "Advertencia: se detectaron ${count} S-groups no válidos. Se omitirán."
   },
   "image": {
     "unsupportedType": "Tipo de imagen no compatible",

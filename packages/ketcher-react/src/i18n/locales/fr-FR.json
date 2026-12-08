@@ -292,7 +292,8 @@
     "explicitHydrogens": "Ajouter/supprimer les hydrogènes explicites",
     "viewer3D": "Visionneuse 3D",
     "helpWithShortcut": "Aide (?)",
-    "helpShortcut": "Aide ({{shortcut}})"
+    "helpShortcut": "Aide ({{shortcut}})",
+    "history": "Historique"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Chargement...",
     "alreadyInUse": "Déjà utilisé",
     "set": "Définir",
-    "unknownStructure": "Structure inconnue"
+    "unknownStructure": "Structure inconnue",
+    "showEmpty": "Afficher les vides"
   },
   "periodicTable": {
     "single": "Unique",
@@ -1159,7 +1161,7 @@
     "Fl": "Flérovium",
     "Mc": "Moscovium",
     "Lv": "Livermorium",
-    "Ts": "Tennessine",
+    "Ts": "Tennesse",
     "Og": "Oganesson"
   },
   "monomerPreview": {
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "Impossible de convertir en composant de requête",
     "cannotCreateQueryComponent": "Impossible de créer un composant de requête : un fragment ne peut faire partie que d'un seul composant de requête",
     "sequenceTypeRecognition": "Erreur lors de la reconnaissance du type de séquence (ARN, ADN ou peptide)",
-    "formatNotSupported": "{{formatName}} n'est pas pris en charge."
+    "formatNotSupported": "{{formatName}} n'est pas pris en charge.",
+    "fixedBondLengthPositive": "La longueur de liaison fixe doit être un nombre fini positif",
+    "fixedBondAngleRange": "L'angle de liaison fixe doit être compris entre 0 et 180 degrés",
+    "finishRnaBuilderBeforeReplace": "Terminez l'édition de la séquence dans l'éditeur d'ARN avant de remplacer le document",
+    "fastaSequenceType": "Le type de séquence FASTA doit être PEPTIDE, RNA ou DNA",
+    "monomerLibraryMacroOnly": "La mise à jour de la bibliothèque de monomères en mode petites molécules n'est pas autorisée, veuillez passer en mode macromolécules",
+    "unknownPreset": "Préréglage inconnu : ${name}",
+    "settingsImportFailed": "Échec de l'importation des paramètres : ${error}",
+    "structureConversionFailed": "Échec de la conversion de la structure au format ${format} : ${error}",
+    "macroHelmInsertUnavailable": "Impossible d'insérer des monomères HELM lorsque l'éditeur de macromolécules est actif. Quittez l'éditeur de macromolécules et réessayez.",
+    "helmMonomerNotFound": "Le monomère HELM « ${normalizedKey} » est introuvable. Vérifiez que la clé du monomère est correcte.",
+    "macroBioDrawInsertUnavailable": "Impossible d'insérer des formes BioDraw lorsque l'éditeur de macromolécules est actif. Quittez l'éditeur de macromolécules et réessayez.",
+    "macroDiagramInsertUnavailable": "Impossible d'insérer des diagrammes professionnels lorsque l'éditeur de macromolécules est actif. Quittez l'éditeur de macromolécules et réessayez.",
+    "macroFrameInsertUnavailable": "Impossible d'insérer des cadres lorsque l'éditeur de macromolécules est actif. Quittez l'éditeur de macromolécules et réessayez.",
+    "unknownBioShape": "Forme BioDraw « ${shape} » inconnue. Valeurs disponibles : ${options}",
+    "unknownDiagram": "Diagramme professionnel « ${kind} » inconnu. Valeurs disponibles : ${options}",
+    "unknownChemicalSymbol": "Symbole chimique « ${symbol} » inconnu",
+    "unknownFrameType": "Type de cadre « ${kind} » inconnu. Valeurs disponibles : ${options}",
+    "unknownStackOrder": "Ordre d'empilement « ${order} » inconnu. Valeurs disponibles : ${options}",
+    "unknownNudgeDirection": "Direction de déplacement « ${direction} » inconnue. Valeurs disponibles : left, right, up, down",
+    "scaleFactorPositive": "Le facteur d'échelle doit être un nombre fini positif",
+    "atomIndexOutOfRange": "Index d'atome hors limites pour la liste d'atomes",
+    "reactionWithRGroupsUnsupported": "Les réactions avec des groupes R ne sont pas prises en charge pour le moment",
+    "invalidSgroupsOmitted": "Avertissement : ${count} groupes S invalides ont été détectés. Ils seront omis."
   },
   "image": {
     "unsupportedType": "Type d'image non pris en charge",

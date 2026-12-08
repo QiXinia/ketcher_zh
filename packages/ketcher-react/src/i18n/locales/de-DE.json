@@ -292,7 +292,8 @@
     "explicitHydrogens": "Explizite Wasserstoffe hinzufügen/entfernen",
     "viewer3D": "3D-Ansicht",
     "helpWithShortcut": "Hilfe (?)",
-    "helpShortcut": "Hilfe ({{shortcut}})"
+    "helpShortcut": "Hilfe ({{shortcut}})",
+    "history": "Verlauf"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Wird geladen...",
     "alreadyInUse": "Bereits in Verwendung",
     "set": "Festlegen",
-    "unknownStructure": "Unbekannte Struktur"
+    "unknownStructure": "Unbekannte Struktur",
+    "showEmpty": "Leere anzeigen"
   },
   "periodicTable": {
     "single": "Einzeln",
@@ -1159,7 +1161,7 @@
     "Fl": "Flerovium",
     "Mc": "Moscovium",
     "Lv": "Livermorium",
-    "Ts": "Tennessine",
+    "Ts": "Tenness",
     "Og": "Oganesson"
   },
   "monomerPreview": {
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "Kann nicht in eine Abfragekomponente umgewandelt werden",
     "cannotCreateQueryComponent": "Abfragekomponente kann nicht erstellt werden: Ein Fragment kann nur Teil einer Abfragekomponente sein",
     "sequenceTypeRecognition": "Fehler bei der Erkennung des Sequenztyps (RNA, DNA oder Peptid)",
-    "formatNotSupported": "{{formatName}} wird nicht unterstützt."
+    "formatNotSupported": "{{formatName}} wird nicht unterstützt.",
+    "fixedBondLengthPositive": "Die feste Bindungslänge muss eine positive endliche Zahl sein",
+    "fixedBondAngleRange": "Der feste Bindungswinkel muss zwischen 0 und 180 Grad liegen",
+    "finishRnaBuilderBeforeReplace": "Beenden Sie die Sequenzbearbeitung im RNA-Builder, bevor Sie das Dokument ersetzen",
+    "fastaSequenceType": "Der FASTA-Sequenztyp muss PEPTIDE, RNA oder DNA sein",
+    "monomerLibraryMacroOnly": "Das Aktualisieren der Monomerbibliothek im Kleinmolekülmodus ist nicht erlaubt, bitte wechseln Sie in den Makromolekülmodus",
+    "unknownPreset": "Unbekannte Voreinstellung: ${name}",
+    "settingsImportFailed": "Importieren der Einstellungen fehlgeschlagen: ${error}",
+    "structureConversionFailed": "Konvertieren der Struktur in das Format ${format} fehlgeschlagen: ${error}",
+    "macroHelmInsertUnavailable": "HELM-Monomere können nicht eingefügt werden, während der Makromolekül-Editor aktiv ist. Beenden Sie den Makromolekül-Editor und versuchen Sie es erneut.",
+    "helmMonomerNotFound": "HELM-Monomer \"${normalizedKey}\" wurde nicht gefunden. Prüfen Sie, ob der Monomer-Schlüssel korrekt ist.",
+    "macroBioDrawInsertUnavailable": "BioDraw-Formen können nicht eingefügt werden, während der Makromolekül-Editor aktiv ist. Beenden Sie den Makromolekül-Editor und versuchen Sie es erneut.",
+    "macroDiagramInsertUnavailable": "Professionelle Diagramme können nicht eingefügt werden, während der Makromolekül-Editor aktiv ist. Beenden Sie den Makromolekül-Editor und versuchen Sie es erneut.",
+    "macroFrameInsertUnavailable": "Rahmen können nicht eingefügt werden, während der Makromolekül-Editor aktiv ist. Beenden Sie den Makromolekül-Editor und versuchen Sie es erneut.",
+    "unknownBioShape": "Unbekannte BioDraw-Form \"${shape}\". Verfügbare Werte: ${options}",
+    "unknownDiagram": "Unbekanntes professionelles Diagramm \"${kind}\". Verfügbare Werte: ${options}",
+    "unknownChemicalSymbol": "Unbekanntes chemisches Symbol \"${symbol}\"",
+    "unknownFrameType": "Unbekannter Rahmentyp \"${kind}\". Verfügbare Werte: ${options}",
+    "unknownStackOrder": "Unbekannte Stapelreihenfolge \"${order}\". Verfügbare Werte: ${options}",
+    "unknownNudgeDirection": "Unbekannte Verschiebungsrichtung \"${direction}\". Verfügbare Werte: left, right, up, down",
+    "scaleFactorPositive": "Der Skalierungsfaktor muss eine positive endliche Zahl sein",
+    "atomIndexOutOfRange": "Atomindex außerhalb des gültigen Bereichs für Atomliste",
+    "reactionWithRGroupsUnsupported": "Reaktionen mit R-Gruppen werden derzeit nicht unterstützt",
+    "invalidSgroupsOmitted": "Warnung: ${count} ungültige S-Gruppen wurden erkannt. Sie werden ausgelassen."
   },
   "image": {
     "unsupportedType": "Nicht unterstützter Bildtyp",

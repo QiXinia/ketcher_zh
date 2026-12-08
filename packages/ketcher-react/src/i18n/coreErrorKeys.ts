@@ -107,6 +107,11 @@ export const CHINESE_CORE_ERROR_KEYS: Record<string, string> = {
   "原子选区已失效，请重新选择": "coreErrors.selection-expired-reselect",
   "请选择完整的 S-group，避免昵称丢失基团属性": "coreErrors.select-complete-sgroup",
   "连接原子不在昵称片段中": "coreErrors.attachment-atom-not-in-fragment",
+  "当前处于大分子编辑模式，无法插入 HELM 单体，请先退出大分子编辑器再试。": "coreErrors.macroHelmInsertUnavailable",
+  "未找到 HELM 单体“${normalizedKey}”，请确认单体 key 是否正确。": "coreErrors.helmMonomerNotFound",
+  "当前处于大分子编辑模式，无法插入 BioDraw 图形，请先退出大分子编辑器再试。": "coreErrors.macroBioDrawInsertUnavailable",
+  "当前处于大分子编辑模式，无法插入专业图形，请先退出大分子编辑器再试。": "coreErrors.macroDiagramInsertUnavailable",
+  "当前处于大分子编辑模式，无法插入画框，请先退出大分子编辑器再试。": "coreErrors.macroFrameInsertUnavailable",
 };
 
 // ketcher-react throw messages
@@ -158,4 +163,10 @@ export const REACT_CORE_ERROR_KEYS: Record<string, string> = {
   "自定义原子查询不能包含空格": "coreErrors.custom-atom-query-no-spaces",
   "自定义键查询不能与拓扑谓词同时设置": "coreErrors.custom-bond-query-conflict",
   "自定义键查询不能包含空格": "coreErrors.custom-bond-query-no-spaces",
+  "未知的生物图形 \"${shape}\"，可选值：${options}": "coreErrors.unknownBioShape",
+  "未知的专业图形 \"${kind}\"，可选值：${options}": "coreErrors.unknownDiagram",
+  "未知的化学符号 \"${symbol}\"": "coreErrors.unknownChemicalSymbol",
+  "未知的画框类型 \"${kind}\"，可选值：${options}": "coreErrors.unknownFrameType",
+  "未知的叠放顺序 \"${order}\"，可选值：${options}": "coreErrors.unknownStackOrder",
+  "未知的微移方向 \"${direction}\"，可选值：left、right、up、down": "coreErrors.unknownNudgeDirection",
 };

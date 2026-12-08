@@ -49,6 +49,34 @@ describe('error modal translations', () => {
     expect(translateErrorMessage()).toBe('');
   });
 
+  it('translates macro-mode, conversion and dynamic settings errors', async () => {
+    await i18n.changeLanguage('zh');
+    expect(
+      translateErrorMessage('Fixed bond length must be a positive finite number'),
+    ).toBe('固定键长必须是正有限数');
+    expect(translateErrorMessage('Unknown preset: demo')).toBe('未知预设：demo');
+    expect(
+      translateErrorMessage(
+        'Failed to convert structure to SVG format: encoder unavailable',
+      ),
+    ).toBe('结构转换为 SVG 格式失败：encoder unavailable');
+    await i18n.changeLanguage('en');
+    expect(
+      translateErrorMessage(
+        '当前处于大分子编辑模式，无法插入 HELM 单体，请先退出大分子编辑器再试。',
+      ),
+    ).toBe(
+      'Cannot insert HELM monomers while the macromolecule editor is active. Exit the macromolecule editor and try again.',
+    );
+    expect(
+      translateErrorMessage(
+        '未知的微移方向 "left"，可选值：left、right、up、down',
+      ),
+    ).toBe(
+      'Unknown nudge direction "left". Available values: left, right, up, down',
+    );
+  });
+
   it('uses the selected language instead of hardcoded Chinese', async () => {
     await i18n.changeLanguage('en');
     expect(translateErrorTitle('Error')).toBe('Error');

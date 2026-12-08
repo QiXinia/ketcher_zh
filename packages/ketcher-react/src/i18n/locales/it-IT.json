@@ -292,7 +292,8 @@
     "explicitHydrogens": "Aggiungi/Rimuovi idrogeni espliciti",
     "viewer3D": "Visualizzatore 3D",
     "helpWithShortcut": "Aiuto (?)",
-    "helpShortcut": "Guida ({{shortcut}})"
+    "helpShortcut": "Guida ({{shortcut}})",
+    "history": "Cronologia"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Caricamento in corso...",
     "alreadyInUse": "Già in uso",
     "set": "Imposta",
-    "unknownStructure": "Struttura sconosciuta"
+    "unknownStructure": "Struttura sconosciuta",
+    "showEmpty": "Mostra vuoto"
   },
   "periodicTable": {
     "single": "Singolo",
@@ -1466,7 +1468,30 @@
     "macroCircularLayout": "La disposizione circolare della molecola non è disponibile in modalità macro",
     "noSugarInRnaPreset": "Nessuno zucchero trovato nel preset RNA",
     "sequenceTypeRecognition": "Errore durante il riconoscimento del tipo di sequenza (RNA, DNA o peptide)",
-    "formatNotSupported": "{{formatName}} non è supportato."
+    "formatNotSupported": "{{formatName}} non è supportato.",
+    "macroHelmInsertUnavailable": "Impossibile inserire monomeri HELM mentre l'editor di macromolecole è attivo. Esci dall'editor di macromolecole e riprova.",
+    "helmMonomerNotFound": "Monomeri HELM \"${normalizedKey}\" non trovato. Verifica che la chiave del monomero sia corretta.",
+    "macroBioDrawInsertUnavailable": "Impossibile inserire forme BioDraw mentre l'editor di macromolecole è attivo. Esci dall'editor di macromolecole e riprova.",
+    "macroDiagramInsertUnavailable": "Impossibile inserire diagrammi professionali mentre l'editor di macromolecole è attivo. Esci dall'editor di macromolecole e riprova.",
+    "macroFrameInsertUnavailable": "Impossibile inserire cornici mentre l'editor di macromolecole è attivo. Esci dall'editor di macromolecole e riprova.",
+    "unknownBioShape": "Forma BioDraw \"${shape}\" sconosciuta. Valori disponibili: ${options}",
+    "unknownDiagram": "Diagramma professionale \"${kind}\" sconosciuto. Valori disponibili: ${options}",
+    "unknownChemicalSymbol": "Simbolo chimico \"${symbol}\" sconosciuto",
+    "unknownFrameType": "Tipo di cornice \"${kind}\" sconosciuto. Valori disponibili: ${options}",
+    "unknownStackOrder": "Ordine di sovrapposizione \"${order}\" sconosciuto. Valori disponibili: ${options}",
+    "unknownNudgeDirection": "Direzione di spostamento \"${direction}\" sconosciuta. Valori disponibili: left, right, up, down",
+    "scaleFactorPositive": "Il fattore di scala deve essere un numero finito positivo",
+    "fixedBondLengthPositive": "La lunghezza del legame fisso deve essere un numero finito positivo",
+    "fixedBondAngleRange": "L'angolo di legame fisso deve essere compreso tra 0 e 180 gradi",
+    "finishRnaBuilderBeforeReplace": "Completa la modifica della sequenza nel Costruttore RNA prima di sostituire il documento",
+    "fastaSequenceType": "Il tipo di sequenza FASTA deve essere PEPTIDE, RNA o DNA",
+    "monomerLibraryMacroOnly": "Non è consentito aggiornare la libreria dei monomeri in modalità molecole piccole, passa alla modalità macromolecole",
+    "unknownPreset": "Preset sconosciuto: ${name}",
+    "settingsImportFailed": "Importazione delle impostazioni non riuscita: ${error}",
+    "structureConversionFailed": "Conversione della struttura nel formato ${format} non riuscita: ${error}",
+    "atomIndexOutOfRange": "Indice atomo fuori intervallo per l'elenco atomi",
+    "reactionWithRGroupsUnsupported": "Le reazioni con gruppi R non sono attualmente supportate",
+    "invalidSgroupsOmitted": "Avviso: rilevati ${count} gruppi S non validi. Verranno omessi."
   },
   "image": {
     "unsupportedType": "Tipo di immagine non supportato",

@@ -292,7 +292,8 @@
     "explicitHydrogens": "新增/移除顯式氫原子",
     "viewer3D": "3D 檢視器",
     "helpWithShortcut": "說明 (?)",
-    "helpShortcut": "說明 ({{shortcut}})"
+    "helpShortcut": "說明 ({{shortcut}})",
+    "history": "歷史記錄"
   },
   "dialog": {
     "ok": "確定",
@@ -1024,7 +1025,8 @@
     "loading": "載入中...",
     "alreadyInUse": "已在使用中",
     "set": "設定",
-    "unknownStructure": "未知結構"
+    "unknownStructure": "未知結構",
+    "showEmpty": "顯示空白畫布"
   },
   "periodicTable": {
     "single": "單個",
@@ -1466,7 +1468,30 @@
     "custom-bond-query-conflict": "自訂鍵查詢不能與拓撲謂詞同時設定",
     "custom-bond-query-no-spaces": "自訂鍵查詢不能包含空格",
     "macroCircularLayout": "巨集模式下不可使用圓形分子佈局",
-    "noSugarInRnaPreset": "未找到 RNA 預設中的糖"
+    "noSugarInRnaPreset": "未找到 RNA 預設中的糖",
+    "fixedBondLengthPositive": "固定鍵長必須為正有限數",
+    "fixedBondAngleRange": "固定鍵角必須介於 0 至 180 度之間",
+    "finishRnaBuilderBeforeReplace": "替換文件前請先完成 RNA Builder 序列編輯",
+    "fastaSequenceType": "FASTA 序列類型必須為 PEPTIDE、RNA 或 DNA",
+    "monomerLibraryMacroOnly": "小分子模式不允許更新單體庫，請切換至宏分子模式",
+    "unknownPreset": "未知預設：${name}",
+    "settingsImportFailed": "匯入設定失敗：${error}",
+    "structureConversionFailed": "結構轉換為 ${format} 格式失敗：${error}",
+    "macroHelmInsertUnavailable": "目前處於大分子編輯模式，無法插入 HELM 單體，請先退出大分子編輯器再試。",
+    "helmMonomerNotFound": "未找到 HELM 單體「${normalizedKey}」，請確認單體 key 是否正確。",
+    "macroBioDrawInsertUnavailable": "目前處於大分子編輯模式，無法插入 BioDraw 圖形，請先退出大分子編輯器再試。",
+    "macroDiagramInsertUnavailable": "目前處於大分子編輯模式，無法插入專業圖形，請先退出大分子編輯器再試。",
+    "macroFrameInsertUnavailable": "目前處於大分子編輯模式，無法插入畫框，請先退出大分子編輯器再試。",
+    "unknownBioShape": "未知的生物圖形「${shape}」，可選值：${options}",
+    "unknownDiagram": "未知的專業圖形「${kind}」，可選值：${options}",
+    "unknownChemicalSymbol": "未知的化學符號「${symbol}」",
+    "unknownFrameType": "未知的畫框類型「${kind}」，可選值：${options}",
+    "unknownStackOrder": "未知的疊放順序「${order}」，可選值：${options}",
+    "unknownNudgeDirection": "未知的微移方向「${direction}」，可選值：left、right、up、down",
+    "scaleFactorPositive": "縮放因子必須為正有限數",
+    "atomIndexOutOfRange": "原子索引超出原子列表範圍",
+    "reactionWithRGroupsUnsupported": "暫不支援帶 R-group 的反應",
+    "invalidSgroupsOmitted": "警告：偵測到 ${count} 個無效 S-group，將被省略。"
   },
   "image": {
     "unsupportedType": "不支援的圖片類型",

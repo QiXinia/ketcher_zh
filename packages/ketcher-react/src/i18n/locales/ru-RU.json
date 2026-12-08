@@ -292,7 +292,8 @@
     "explicitHydrogens": "Добавить/удалить явные атомы водорода",
     "viewer3D": "3D-просмотр",
     "helpWithShortcut": "Справка (?)",
-    "helpShortcut": "Справка ({{shortcut}})"
+    "helpShortcut": "Справка ({{shortcut}})",
+    "history": "История"
   },
   "dialog": {
     "ok": "ОК",
@@ -1024,7 +1025,8 @@
     "loading": "Загрузка...",
     "alreadyInUse": "Уже используется",
     "set": "Задать",
-    "unknownStructure": "Неизвестная структура"
+    "unknownStructure": "Неизвестная структура",
+    "showEmpty": "Показать пустые"
   },
   "periodicTable": {
     "single": "Одиночный",
@@ -1466,7 +1468,30 @@
     "select-one-atom-to-grow-react": "Выберите только один атом для наращивания фрагмента",
     "select-one-atom-grow-label": "Выберите только один атом для наращивания метки",
     "sequenceTypeRecognition": "Ошибка при определении типа последовательности (РНК, ДНК или пептид)",
-    "formatNotSupported": "{{formatName}} не поддерживается."
+    "formatNotSupported": "{{formatName}} не поддерживается.",
+    "fixedBondLengthPositive": "Фиксированная длина связи должна быть положительным конечным числом",
+    "fixedBondAngleRange": "Фиксированный угол связи должен быть в диапазоне от 0 до 180 градусов",
+    "finishRnaBuilderBeforeReplace": "Завершите редактирование последовательности в RNA Builder перед заменой документа",
+    "fastaSequenceType": "Тип последовательности FASTA должен быть PEPTIDE, RNA или DNA",
+    "monomerLibraryMacroOnly": "Обновление библиотеки мономеров в режиме малых молекул не допускается, переключитесь в режим макромолекул",
+    "unknownPreset": "Неизвестный пресет: ${name}",
+    "settingsImportFailed": "Не удалось импортировать настройки: ${error}",
+    "structureConversionFailed": "Не удалось преобразовать структуру в формат ${format}: ${error}",
+    "macroHelmInsertUnavailable": "Невозможно вставить мономеры HELM, пока активен редактор макромолекул. Выйдите из редактора макромолекул и повторите попытку.",
+    "helmMonomerNotFound": "Мономер HELM \"${normalizedKey}\" не найден. Проверьте правильность ключа мономера.",
+    "macroBioDrawInsertUnavailable": "Невозможно вставить фигуры BioDraw, пока активен редактор макромолекул. Выйдите из редактора макромолекул и повторите попытку.",
+    "macroDiagramInsertUnavailable": "Невозможно вставить профессиональные диаграммы, пока активен редактор макромолекул. Выйдите из редактора макромолекул и повторите попытку.",
+    "macroFrameInsertUnavailable": "Невозможно вставить рамки, пока активен редактор макромолекул. Выйдите из редактора макромолекул и повторите попытку.",
+    "unknownBioShape": "Неизвестная фигура BioDraw \"${shape}\". Доступные значения: ${options}",
+    "unknownDiagram": "Неизвестная профессиональная диаграмма \"${kind}\". Доступные значения: ${options}",
+    "unknownChemicalSymbol": "Неизвестный химический символ \"${symbol}\"",
+    "unknownFrameType": "Неизвестный тип рамки \"${kind}\". Доступные значения: ${options}",
+    "unknownStackOrder": "Неизвестный порядок наложения \"${order}\". Доступные значения: ${options}",
+    "unknownNudgeDirection": "Неизвестное направление сдвига \"${direction}\". Доступные значения: left, right, up, down",
+    "scaleFactorPositive": "Масштабный коэффициент должен быть положительным конечным числом",
+    "atomIndexOutOfRange": "Индекс атома вне диапазона для списка атомов",
+    "reactionWithRGroupsUnsupported": "Реакции с r-группами в настоящее время не поддерживаются",
+    "invalidSgroupsOmitted": "Предупреждение: обнаружено недопустимых S-групп: ${count}. Они будут пропущены."
   },
   "image": {
     "unsupportedType": "Неподдерживаемый тип изображения",

@@ -292,7 +292,8 @@
     "explicitHydrogens": "Açık hidrojenleri ekle/kaldır",
     "viewer3D": "3D Görüntüleyici",
     "helpWithShortcut": "Yardım (?)",
-    "helpShortcut": "Yardım ({{shortcut}})"
+    "helpShortcut": "Yardım ({{shortcut}})",
+    "history": "Geçmiş"
   },
   "dialog": {
     "ok": "Tamam",
@@ -1024,7 +1025,8 @@
     "loading": "Yükleniyor...",
     "alreadyInUse": "Zaten kullanımda",
     "set": "Ayarla",
-    "unknownStructure": "Bilinmeyen yapı"
+    "unknownStructure": "Bilinmeyen yapı",
+    "showEmpty": "Boş olanları göster"
   },
   "periodicTable": {
     "single": "Tekli",
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "Sorgu bileşenine dönüştürülemiyor",
     "cannotCreateQueryComponent": "Sorgu bileşeni oluşturulamıyor: bir parça yalnızca bir sorgu bileşeninin parçası olabilir",
     "sequenceTypeRecognition": "Dizi türü tanıma sırasında hata (RNA, DNA veya Peptit)",
-    "formatNotSupported": "{{formatName}} desteklenmiyor."
+    "formatNotSupported": "{{formatName}} desteklenmiyor.",
+    "fixedBondLengthPositive": "Sabit bağ uzunluğu pozitif ve sonlu bir sayı olmalıdır",
+    "fixedBondAngleRange": "Sabit bağ açısı 0 ile 180 derece arasında olmalıdır",
+    "finishRnaBuilderBeforeReplace": "Belgeyi değiştirmeden önce RNA Builder dizi düzenlemesini tamamlayın",
+    "fastaSequenceType": "FASTA dizi türü PEPTIDE, RNA veya DNA olmalıdır",
+    "monomerLibraryMacroOnly": "Küçük moleküller modunda monomer kütüphanesini güncellemeye izin verilmez, lütfen makromoleküller moduna geçin",
+    "unknownPreset": "Bilinmeyen ön ayar: ${name}",
+    "settingsImportFailed": "Ayarlar içe aktarılamadı: ${error}",
+    "structureConversionFailed": "Yapı ${format} biçimine dönüştürülemedi: ${error}",
+    "macroHelmInsertUnavailable": "Makromolekül düzenleyici etkinken HELM monomerleri eklenemez. Makromolekül düzenleyiciden çıkın ve tekrar deneyin.",
+    "helmMonomerNotFound": "HELM monomeri \"${normalizedKey}\" bulunamadı. Monomer anahtarının doğru olduğunu kontrol edin.",
+    "macroBioDrawInsertUnavailable": "Makromolekül düzenleyici etkinken BioDraw şekilleri eklenemez. Makromolekül düzenleyiciden çıkın ve tekrar deneyin.",
+    "macroDiagramInsertUnavailable": "Makromolekül düzenleyici etkinken profesyonel diyagramlar eklenemez. Makromolekül düzenleyiciden çıkın ve tekrar deneyin.",
+    "macroFrameInsertUnavailable": "Makromolekül düzenleyici etkinken çerçeveler eklenemez. Makromolekül düzenleyiciden çıkın ve tekrar deneyin.",
+    "unknownBioShape": "Bilinmeyen BioDraw şekli \"${shape}\". Kullanılabilir değerler: ${options}",
+    "unknownDiagram": "Bilinmeyen profesyonel diyagram \"${kind}\". Kullanılabilir değerler: ${options}",
+    "unknownChemicalSymbol": "Bilinmeyen kimyasal sembol \"${symbol}\"",
+    "unknownFrameType": "Bilinmeyen çerçeve türü \"${kind}\". Kullanılabilir değerler: ${options}",
+    "unknownStackOrder": "Bilinmeyen yığın sırası \"${order}\". Kullanılabilir değerler: ${options}",
+    "unknownNudgeDirection": "Bilinmeyen kaydırma yönü \"${direction}\". Kullanılabilir değerler: left, right, up, down",
+    "scaleFactorPositive": "Ölçek faktörü pozitif ve sonlu bir sayı olmalıdır",
+    "atomIndexOutOfRange": "Atom listesi için atom indeksi aralık dışında",
+    "reactionWithRGroupsUnsupported": "R-grupları içeren reaksiyonlar şu anda desteklenmiyor",
+    "invalidSgroupsOmitted": "Uyarı: ${count} geçersiz S-grubu tespit edildi. Bunlar atlanacak."
   },
   "image": {
     "unsupportedType": "Desteklenmeyen görüntü türü",

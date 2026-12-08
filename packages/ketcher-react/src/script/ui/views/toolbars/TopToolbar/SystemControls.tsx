@@ -81,7 +81,7 @@ export const SystemControls = ({
     <ControlsPanel className={className}>
       {/* Uncomment upon History log implementation */}
       {/* <IconButton
-        title="History"
+        title={i18n.t('topToolbar.history')}
         onClick={onHistoryClick}
         iconName="history"
         disabled={disabledButtons.includes('history')}

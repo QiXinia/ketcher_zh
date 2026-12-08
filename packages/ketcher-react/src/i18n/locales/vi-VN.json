@@ -292,7 +292,8 @@
     "explicitHydrogens": "Thêm/Xóa hydro tường minh",
     "viewer3D": "Trình xem 3D",
     "helpWithShortcut": "Trợ giúp (?)",
-    "helpShortcut": "Trợ giúp ({{shortcut}})"
+    "helpShortcut": "Trợ giúp ({{shortcut}})",
+    "history": "Lịch sử"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Đang tải...",
     "alreadyInUse": "Đang được sử dụng",
     "set": "Đặt",
-    "unknownStructure": "Cấu trúc không xác định"
+    "unknownStructure": "Cấu trúc không xác định",
+    "showEmpty": "Hiển thị trống"
   },
   "periodicTable": {
     "single": "Đơn",
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "Không thể chuyển đổi thành thành phần truy vấn",
     "cannotCreateQueryComponent": "Không thể tạo thành phần truy vấn: một phân mảnh chỉ có thể thuộc một thành phần truy vấn",
     "sequenceTypeRecognition": "Lỗi trong quá trình nhận dạng loại trình tự (RNA, DNA hoặc Peptide)",
-    "formatNotSupported": "{{formatName}} không được hỗ trợ."
+    "formatNotSupported": "{{formatName}} không được hỗ trợ.",
+    "fixedBondLengthPositive": "Độ dài liên kết cố định phải là một số hữu hạn dương",
+    "fixedBondAngleRange": "Góc liên kết cố định phải nằm trong khoảng từ 0 đến 180 độ",
+    "finishRnaBuilderBeforeReplace": "Hoàn tất chỉnh sửa trình tự trong RNA Builder trước khi thay thế tài liệu",
+    "fastaSequenceType": "Loại trình tự FASTA phải là PEPTIDE, RNA hoặc DNA",
+    "monomerLibraryMacroOnly": "Không được phép cập nhật thư viện monomer ở chế độ phân tử nhỏ, vui lòng chuyển sang chế độ đại phân tử",
+    "unknownPreset": "Cài đặt trước không xác định: ${name}",
+    "settingsImportFailed": "Nhập cài đặt thất bại: ${error}",
+    "structureConversionFailed": "Chuyển đổi cấu trúc sang định dạng ${format} thất bại: ${error}",
+    "macroHelmInsertUnavailable": "Không thể chèn monome HELM khi trình soạn thảo đại phân tử đang hoạt động. Hãy thoát khỏi trình soạn thảo đại phân tử và thử lại.",
+    "helmMonomerNotFound": "Không tìm thấy monome HELM \"${normalizedKey}\". Hãy kiểm tra xem khóa monome có đúng không.",
+    "macroBioDrawInsertUnavailable": "Không thể chèn hình BioDraw khi trình soạn thảo đại phân tử đang hoạt động. Hãy thoát khỏi trình soạn thảo đại phân tử và thử lại.",
+    "macroDiagramInsertUnavailable": "Không thể chèn sơ đồ chuyên nghiệp khi trình soạn thảo đại phân tử đang hoạt động. Hãy thoát khỏi trình soạn thảo đại phân tử và thử lại.",
+    "macroFrameInsertUnavailable": "Không thể chèn khung khi trình soạn thảo đại phân tử đang hoạt động. Hãy thoát khỏi trình soạn thảo đại phân tử và thử lại.",
+    "unknownBioShape": "Hình BioDraw không xác định \"${shape}\". Các giá trị khả dụng: ${options}",
+    "unknownDiagram": "Sơ đồ chuyên nghiệp không xác định \"${kind}\". Các giá trị khả dụng: ${options}",
+    "unknownChemicalSymbol": "Ký hiệu hóa học không xác định \"${symbol}\"",
+    "unknownFrameType": "Loại khung không xác định \"${kind}\". Các giá trị khả dụng: ${options}",
+    "unknownStackOrder": "Thứ tự xếp chồng không xác định \"${order}\". Các giá trị khả dụng: ${options}",
+    "unknownNudgeDirection": "Hướng dịch chuyển không xác định \"${direction}\". Các giá trị khả dụng: left, right, up, down",
+    "scaleFactorPositive": "Hệ số tỉ lệ phải là một số hữu hạn dương",
+    "atomIndexOutOfRange": "Chỉ số nguyên tử nằm ngoài phạm vi danh sách nguyên tử",
+    "reactionWithRGroupsUnsupported": "Hiện tại chưa hỗ trợ phản ứng có nhóm r",
+    "invalidSgroupsOmitted": "Cảnh báo: đã phát hiện ${count} nhóm S không hợp lệ. Chúng sẽ bị bỏ qua."
   },
   "image": {
     "unsupportedType": "Loại hình ảnh không được hỗ trợ",

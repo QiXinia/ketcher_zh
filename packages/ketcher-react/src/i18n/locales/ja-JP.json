@@ -292,7 +292,8 @@
     "explicitHydrogens": "明示的水素の追加/削除",
     "viewer3D": "3D ビューアー",
     "helpWithShortcut": "ヘルプ (?)",
-    "helpShortcut": "ヘルプ ({{shortcut}})"
+    "helpShortcut": "ヘルプ ({{shortcut}})",
+    "history": "履歴"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "読み込み中...",
     "alreadyInUse": "既に使用中です",
     "set": "設定",
-    "unknownStructure": "不明な構造"
+    "unknownStructure": "不明な構造",
+    "showEmpty": "空を表示"
   },
   "periodicTable": {
     "single": "単一",
@@ -1466,7 +1468,30 @@
     "duplicate-nickname-import-conflict": "ニックネーム ${conflict.name} は既に存在します。インポートは書き込まれませんでした。先に重複したニックネームの名前を変更するか削除してください",
     "nickname-library-limit-200": "カスタムニックネームライブラリには最大200個のフラグメントを保存できます",
     "sequenceTypeRecognition": "シーケンスタイプ（RNA、DNA、ペプチド）の認識中にエラーが発生しました",
-    "formatNotSupported": "{{formatName}}はサポートされていません。"
+    "formatNotSupported": "{{formatName}}はサポートされていません。",
+    "fixedBondLengthPositive": "固定結合長は正の有限数である必要があります",
+    "fixedBondAngleRange": "固定結合角は0～180度の範囲である必要があります",
+    "finishRnaBuilderBeforeReplace": "ドキュメントを置き換える前にRNAビルダーの配列編集を完了してください",
+    "fastaSequenceType": "FASTA配列タイプはPEPTIDE、RNA、またはDNAである必要があります",
+    "monomerLibraryMacroOnly": "小分子モードではモノマーライブラリを更新できません。マクロ分子モードに切り替えてください",
+    "unknownPreset": "不明なプリセット: ${name}",
+    "settingsImportFailed": "設定のインポートに失敗しました: ${error}",
+    "structureConversionFailed": "構造を${format}形式に変換できませんでした: ${error}",
+    "macroHelmInsertUnavailable": "マクロ分子エディターの使用中は HELM モノマーを挿入できません。マクロ分子エディターを終了してから再試行してください。",
+    "helmMonomerNotFound": "HELM モノマー「${normalizedKey}」が見つかりませんでした。モノマーキーが正しいか確認してください。",
+    "macroBioDrawInsertUnavailable": "マクロ分子エディターの使用中は BioDraw 図形を挿入できません。マクロ分子エディターを終了してから再試行してください。",
+    "macroDiagramInsertUnavailable": "マクロ分子エディターの使用中はプロフェッショナル図を挿入できません。マクロ分子エディターを終了してから再試行してください。",
+    "macroFrameInsertUnavailable": "マクロ分子エディターの使用中はフレームを挿入できません。マクロ分子エディターを終了してから再試行してください。",
+    "unknownBioShape": "不明な BioDraw 図形「${shape}」です。使用可能な値: ${options}",
+    "unknownDiagram": "不明なプロフェッショナル図「${kind}」です。使用可能な値: ${options}",
+    "unknownChemicalSymbol": "不明な化学記号「${symbol}」です",
+    "unknownFrameType": "不明なフレームタイプ「${kind}」です。使用可能な値: ${options}",
+    "unknownStackOrder": "不明な重ね順「${order}」です。使用可能な値: ${options}",
+    "unknownNudgeDirection": "不明なナッジ方向「${direction}」です。使用可能な値: left、right、up、down",
+    "scaleFactorPositive": "倍率は正の有限数である必要があります",
+    "atomIndexOutOfRange": "原子リストの原子インデックスが範囲外です",
+    "reactionWithRGroupsUnsupported": "r-グループを含む反応は現在サポートされていません",
+    "invalidSgroupsOmitted": "警告: ${count} 個の無効な S-グループが検出されました。これらは省略されます。"
   },
   "image": {
     "unsupportedType": "サポートされていない画像形式です",

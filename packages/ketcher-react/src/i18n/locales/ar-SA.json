@@ -292,7 +292,8 @@
     "explicitHydrogens": "إضافة/إزالة ذرات الهيدروجين الصريحة",
     "viewer3D": "عارض ثلاثي الأبعاد",
     "helpWithShortcut": "مساعدة (?)",
-    "helpShortcut": "مساعدة ({{shortcut}})"
+    "helpShortcut": "مساعدة ({{shortcut}})",
+    "history": "السجل"
   },
   "dialog": {
     "ok": "موافق",
@@ -1024,7 +1025,8 @@
     "loading": "جارٍ التحميل...",
     "alreadyInUse": "قيد الاستخدام بالفعل",
     "set": "تعيين",
-    "unknownStructure": "بنية غير معروفة"
+    "unknownStructure": "بنية غير معروفة",
+    "showEmpty": "إظهار الفارغ"
   },
   "periodicTable": {
     "single": "مفرد",
@@ -1466,7 +1468,30 @@
     "duplicate-nickname-import-conflict": "الاسم المستعار ${conflict.name} موجود بالفعل. لم تتم كتابة الاستيراد. يُرجى إعادة تسمية الاسم المستعار المكرر أو حذفه أولاً",
     "nickname-library-limit-200": "يمكن لمكتبة الأسماء المستعارة المخصصة حفظ ما يصل إلى 200 جزء",
     "sequenceTypeRecognition": "خطأ أثناء التعرف على نوع التسلسل (RNA أو DNA أو ببتيد)",
-    "formatNotSupported": "{{formatName}} غير مدعوم."
+    "formatNotSupported": "{{formatName}} غير مدعوم.",
+    "fixedBondLengthPositive": "يجب أن يكون طول الرابطة الثابت عددًا موجبًا منتهيًا",
+    "fixedBondAngleRange": "يجب أن تكون زاوية الرابطة الثابتة بين 0 و180 درجة",
+    "finishRnaBuilderBeforeReplace": "أكمل تحرير تسلسل باني RNA قبل استبدال المستند",
+    "fastaSequenceType": "يجب أن يكون نوع تسلسل FASTA هو PEPTIDE أو RNA أو DNA",
+    "monomerLibraryMacroOnly": "تحديث مكتبة المونومرات في وضع الجزيئات الصغيرة غير مسموح، يرجى التبديل إلى وضع الجزيئات الكبيرة",
+    "unknownPreset": "إعداد مسبق غير معروف: ${name}",
+    "settingsImportFailed": "فشل استيراد الإعدادات: ${error}",
+    "structureConversionFailed": "فشل تحويل البنية إلى صيغة ${format}: ${error}",
+    "macroHelmInsertUnavailable": "لا يمكن إدراج مونومرات HELM أثناء تفعيل محرر الجزيئات الكبيرة. اخرج من محرر الجزيئات الكبيرة وحاول مرة أخرى.",
+    "helmMonomerNotFound": "لم يتم العثور على مونومر HELM \"${normalizedKey}\". تحقق من صحة مفتاح المونومر.",
+    "macroBioDrawInsertUnavailable": "لا يمكن إدراج أشكال BioDraw أثناء تفعيل محرر الجزيئات الكبيرة. اخرج من محرر الجزيئات الكبيرة وحاول مرة أخرى.",
+    "macroDiagramInsertUnavailable": "لا يمكن إدراج المخططات الاحترافية أثناء تفعيل محرر الجزيئات الكبيرة. اخرج من محرر الجزيئات الكبيرة وحاول مرة أخرى.",
+    "macroFrameInsertUnavailable": "لا يمكن إدراج الإطارات أثناء تفعيل محرر الجزيئات الكبيرة. اخرج من محرر الجزيئات الكبيرة وحاول مرة أخرى.",
+    "unknownBioShape": "شكل BioDraw غير معروف \"${shape}\". القيم المتاحة: ${options}",
+    "unknownDiagram": "مخطط احترافي غير معروف \"${kind}\". القيم المتاحة: ${options}",
+    "unknownChemicalSymbol": "رمز كيميائي غير معروف \"${symbol}\"",
+    "unknownFrameType": "نوع إطار غير معروف \"${kind}\". القيم المتاحة: ${options}",
+    "unknownStackOrder": "ترتيب تكديس غير معروف \"${order}\". القيم المتاحة: ${options}",
+    "unknownNudgeDirection": "اتجاه تحريك غير معروف \"${direction}\". القيم المتاحة: left, right, up, down",
+    "scaleFactorPositive": "يجب أن يكون معامل القياس عددًا موجبًا منتهيًا",
+    "atomIndexOutOfRange": "فهرس الذرة خارج النطاق لقائمة الذرات",
+    "reactionWithRGroupsUnsupported": "التفاعلات التي تحتوي على مجموعات r غير مدعومة في الوقت الحالي",
+    "invalidSgroupsOmitted": "تحذير: تم اكتشاف ${count} من مجموعات S غير الصالحة. سيتم تجاهلها."
   },
   "image": {
     "unsupportedType": "نوع الصورة غير مدعوم",

@@ -1,5 +1,5 @@
 import { StrictMode, useEffect, useState } from 'react';
-import { Editor, InfoModal } from 'ketcher-react';
+import { Editor, InfoModal, i18n } from 'ketcher-react';
 import { Dialog } from '@mui/material';
 import { Ketcher, StructServiceProvider } from 'ketcher-core';
 
@@ -25,7 +25,7 @@ const PopupApp = () => {
     getStructServiceProvider().then(setStructServiceProvider);
   }, []);
   if (!structServiceProvider) {
-    return <div>Loading...</div>;
+    return <div>{i18n.t('common.loading')}</div>;
   }
 
   setTimeout(() => {

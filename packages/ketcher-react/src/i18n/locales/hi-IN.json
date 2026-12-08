@@ -292,7 +292,8 @@
     "explicitHydrogens": "स्पष्ट हाइड्रोजन जोड़ें/हटाएँ",
     "viewer3D": "3D व्यूअर",
     "helpWithShortcut": "सहायता (?)",
-    "helpShortcut": "सहायता ({{shortcut}})"
+    "helpShortcut": "सहायता ({{shortcut}})",
+    "history": "इतिहास"
   },
   "dialog": {
     "ok": "ठीक है",
@@ -1024,7 +1025,8 @@
     "loading": "लोड हो रहा है...",
     "alreadyInUse": "पहले से उपयोग में है",
     "set": "सेट करें",
-    "unknownStructure": "अज्ञात संरचना"
+    "unknownStructure": "अज्ञात संरचना",
+    "showEmpty": "खाली दिखाएँ"
   },
   "periodicTable": {
     "single": "एकल",
@@ -1466,7 +1468,30 @@
     "custom-bond-query-conflict": "कस्टम बंध क्वेरी को टोपोलॉजी विधेय के साथ संयोजित नहीं किया जा सकता",
     "custom-bond-query-no-spaces": "कस्टम बंध क्वेरी में स्पेस नहीं हो सकते",
     "macroCircularLayout": "मैक्रो मोड में वृत्ताकार अणु लेआउट उपलब्ध नहीं है",
-    "noSugarInRnaPreset": "RNA प्रीसेट में कोई शर्करा नहीं मिली"
+    "noSugarInRnaPreset": "RNA प्रीसेट में कोई शर्करा नहीं मिली",
+    "fixedBondLengthPositive": "स्थिर बंध लंबाई एक धनात्मक परिमित संख्या होनी चाहिए",
+    "fixedBondAngleRange": "स्थिर बंध कोण 0 और 180 डिग्री के बीच होना चाहिए",
+    "finishRnaBuilderBeforeReplace": "दस्तावेज़ को बदलने से पहले RNA Builder अनुक्रम संपादन पूरा करें",
+    "fastaSequenceType": "FASTA अनुक्रम प्रकार PEPTIDE, RNA या DNA होना चाहिए",
+    "monomerLibraryMacroOnly": "लघु अणु मोड में मोनोमर लाइब्रेरी अपडेट करने की अनुमति नहीं है, कृपया मैक्रोमोलेक्यूल्स मोड पर स्विच करें",
+    "unknownPreset": "अज्ञात प्रीसेट: ${name}",
+    "settingsImportFailed": "सेटिंग्स आयात करने में विफल: ${error}",
+    "structureConversionFailed": "संरचना को ${format} प्रारूप में बदलने में विफल: ${error}",
+    "macroHelmInsertUnavailable": "मैक्रोमोलेक्यूल संपादक सक्रिय होने पर HELM मोनोमर सम्मिलित नहीं किए जा सकते। मैक्रोमोलेक्यूल संपादक से बाहर निकलें और पुनः प्रयास करें।",
+    "helmMonomerNotFound": "HELM मोनोमर \"${normalizedKey}\" नहीं मिला। जाँचें कि मोनोमर कुंजी सही है।",
+    "macroBioDrawInsertUnavailable": "मैक्रोमोलेक्यूल संपादक सक्रिय होने पर BioDraw आकृतियाँ सम्मिलित नहीं की जा सकतीं। मैक्रोमोलेक्यूल संपादक से बाहर निकलें और पुनः प्रयास करें।",
+    "macroDiagramInsertUnavailable": "मैक्रोमोलेक्यूल संपादक सक्रिय होने पर पेशेवर आरेख सम्मिलित नहीं किए जा सकते। मैक्रोमोलेक्यूल संपादक से बाहर निकलें और पुनः प्रयास करें।",
+    "macroFrameInsertUnavailable": "मैक्रोमोलेक्यूल संपादक सक्रिय होने पर फ़्रेम सम्मिलित नहीं किए जा सकते। मैक्रोमोलेक्यूल संपादक से बाहर निकलें और पुनः प्रयास करें।",
+    "unknownBioShape": "अज्ञात BioDraw आकृति \"${shape}\"। उपलब्ध मान: ${options}",
+    "unknownDiagram": "अज्ञात पेशेवर आरेख \"${kind}\"। उपलब्ध मान: ${options}",
+    "unknownChemicalSymbol": "अज्ञात रासायनिक प्रतीक \"${symbol}\"",
+    "unknownFrameType": "अज्ञात फ़्रेम प्रकार \"${kind}\"। उपलब्ध मान: ${options}",
+    "unknownStackOrder": "अज्ञात स्टैकिंग क्रम \"${order}\"। उपलब्ध मान: ${options}",
+    "unknownNudgeDirection": "अज्ञात नज दिशा \"${direction}\"। उपलब्ध मान: left, right, up, down",
+    "scaleFactorPositive": "स्केल गुणक एक धनात्मक परिमित संख्या होनी चाहिए",
+    "atomIndexOutOfRange": "एटम सूची के लिए एटम इंडेक्स सीमा से बाहर है",
+    "reactionWithRGroupsUnsupported": "r-समूहों वाली प्रतिक्रियाएँ इस समय समर्थित नहीं हैं",
+    "invalidSgroupsOmitted": "चेतावनी: ${count} अमान्य S-समूह पाए गए। उन्हें छोड़ दिया जाएगा।"
   },
   "image": {
     "unsupportedType": "असमर्थित छवि प्रकार",

@@ -292,7 +292,8 @@
     "explicitHydrogens": "เพิ่ม/ลบไฮโดรเจนแบบชัดเจน",
     "viewer3D": "ตัวแสดง 3D",
     "helpWithShortcut": "ช่วยเหลือ (?)",
-    "helpShortcut": "ช่วยเหลือ ({{shortcut}})"
+    "helpShortcut": "ช่วยเหลือ ({{shortcut}})",
+    "history": "ประวัติ"
   },
   "dialog": {
     "ok": "ตกลง",
@@ -1024,7 +1025,8 @@
     "loading": "กำลังโหลด...",
     "alreadyInUse": "กำลังใช้งานอยู่แล้ว",
     "set": "ตั้งค่า",
-    "unknownStructure": "โครงสร้างที่ไม่รู้จัก"
+    "unknownStructure": "โครงสร้างที่ไม่รู้จัก",
+    "showEmpty": "แสดงรายการว่าง"
   },
   "periodicTable": {
     "single": "เดี่ยว",
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "ไม่สามารถแปลงเป็นองค์ประกอบคิวรี",
     "cannotCreateQueryComponent": "ไม่สามารถสร้างองค์ประกอบคิวรี: หนึ่งส่วนย่อยสามารถเป็นส่วนหนึ่งขององค์ประกอบคิวรีได้เพียงหนึ่งเท่านั้น",
     "sequenceTypeRecognition": "เกิดข้อผิดพลาดระหว่างการตรวจจับชนิดลำดับ (RNA, DNA หรือเปปไทด์)",
-    "formatNotSupported": "ไม่รองรับ {{formatName}}"
+    "formatNotSupported": "ไม่รองรับ {{formatName}}",
+    "fixedBondLengthPositive": "ความยาวพันธะคงที่ต้องเป็นจำนวนบวกที่มีค่าจำกัด",
+    "fixedBondAngleRange": "มุมพันธะคงที่ต้องอยู่ระหว่าง 0 ถึง 180 องศา",
+    "finishRnaBuilderBeforeReplace": "กรุณาแก้ไขลำดับใน RNA Builder ให้เสร็จก่อนแทนที่เอกสาร",
+    "fastaSequenceType": "ประเภทลำดับ FASTA ต้องเป็น PEPTIDE, RNA หรือ DNA",
+    "monomerLibraryMacroOnly": "ไม่อนุญาตให้อัปเดตคลังมอนอเมอร์ในโหมดโมเลกุลเล็ก กรุณาสลับไปใช้โหมดแมโครโมเลกุล",
+    "unknownPreset": "พรีเซ็ตที่ไม่รู้จัก: ${name}",
+    "settingsImportFailed": "นำเข้าการตั้งค่าไม่สำเร็จ: ${error}",
+    "structureConversionFailed": "แปลงโครงสร้างเป็นรูปแบบ ${format} ไม่สำเร็จ: ${error}",
+    "macroHelmInsertUnavailable": "ไม่สามารถแทรกมอนอเมอร์ HELM ขณะที่ตัวแก้ไขโมเลกุลขนาดใหญ่ทำงานอยู่ โปรดออกจากตัวแก้ไขโมเลกุลขนาดใหญ่แล้วลองอีกครั้ง",
+    "helmMonomerNotFound": "ไม่พบมอนอเมอร์ HELM \"${normalizedKey}\" โปรดตรวจสอบว่าคีย์มอนอเมอร์ถูกต้อง",
+    "macroBioDrawInsertUnavailable": "ไม่สามารถแทรกรูปร่าง BioDraw ขณะที่ตัวแก้ไขโมเลกุลขนาดใหญ่ทำงานอยู่ โปรดออกจากตัวแก้ไขโมเลกุลขนาดใหญ่แล้วลองอีกครั้ง",
+    "macroDiagramInsertUnavailable": "ไม่สามารถแทรกไดอะแกรมระดับมืออาชีพขณะที่ตัวแก้ไขโมเลกุลขนาดใหญ่ทำงานอยู่ โปรดออกจากตัวแก้ไขโมเลกุลขนาดใหญ่แล้วลองอีกครั้ง",
+    "macroFrameInsertUnavailable": "ไม่สามารถแทรกเฟรมขณะที่ตัวแก้ไขโมเลกุลขนาดใหญ่ทำงานอยู่ โปรดออกจากตัวแก้ไขโมเลกุลขนาดใหญ่แล้วลองอีกครั้ง",
+    "unknownBioShape": "ไม่รู้จักรูปร่าง BioDraw \"${shape}\" ค่าที่ใช้ได้: ${options}",
+    "unknownDiagram": "ไม่รู้จักไดอะแกรมระดับมืออาชีพ \"${kind}\" ค่าที่ใช้ได้: ${options}",
+    "unknownChemicalSymbol": "ไม่รู้จักสัญลักษณ์ทางเคมี \"${symbol}\"",
+    "unknownFrameType": "ไม่รู้จักประเภทเฟรม \"${kind}\" ค่าที่ใช้ได้: ${options}",
+    "unknownStackOrder": "ไม่รู้จักลำดับการซ้อนทับ \"${order}\" ค่าที่ใช้ได้: ${options}",
+    "unknownNudgeDirection": "ไม่รู้จักทิศทางการเลื่อน \"${direction}\" ค่าที่ใช้ได้: left, right, up, down",
+    "scaleFactorPositive": "ตัวคูณสเกลต้องเป็นจำนวนบวกที่มีค่าจำกัด",
+    "atomIndexOutOfRange": "ดัชนีอะตอมอยู่นอกช่วงของรายการอะตอม",
+    "reactionWithRGroupsUnsupported": "ไม่รองรับปฏิกิริยาที่มี r-groups ในขณะนี้",
+    "invalidSgroupsOmitted": "คำเตือน: ตรวจพบ S-groups ที่ไม่ถูกต้อง ${count} รายการ จะถูกละเว้น"
   },
   "image": {
     "unsupportedType": "ประเภทภาพไม่รองรับ",

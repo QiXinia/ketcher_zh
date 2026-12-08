@@ -292,7 +292,8 @@
     "explicitHydrogens": "添加/移除显式氢原子",
     "viewer3D": "3D 查看器",
     "helpWithShortcut": "帮助 (?)",
-    "helpShortcut": "帮助 ({{shortcut}})"
+    "helpShortcut": "帮助 ({{shortcut}})",
+    "history": "历史记录"
   },
   "dialog": {
     "ok": "确定",
@@ -1024,7 +1025,8 @@
     "loading": "加载中...",
     "alreadyInUse": "已在使用中",
     "set": "设置",
-    "unknownStructure": "未知结构"
+    "unknownStructure": "未知结构",
+    "showEmpty": "显示空画布"
   },
   "periodicTable": {
     "single": "单个",
@@ -1466,7 +1468,30 @@
     "cannotConvertToQueryComponent": "无法转换为查询组分",
     "cannotCreateQueryComponent": "无法创建查询组分：一个片段只能属于一个查询组分",
     "sequenceTypeRecognition": "识别序列类型（RNA、DNA 或肽）时出错",
-    "formatNotSupported": "不支持 {{formatName}}。"
+    "formatNotSupported": "不支持 {{formatName}}。",
+    "macroHelmInsertUnavailable": "当前处于大分子编辑模式，无法插入 HELM 单体，请先退出大分子编辑器再试。",
+    "helmMonomerNotFound": "未找到 HELM 单体“${normalizedKey}”，请确认单体 key 是否正确。",
+    "macroBioDrawInsertUnavailable": "当前处于大分子编辑模式，无法插入 BioDraw 图形，请先退出大分子编辑器再试。",
+    "macroDiagramInsertUnavailable": "当前处于大分子编辑模式，无法插入专业图形，请先退出大分子编辑器再试。",
+    "macroFrameInsertUnavailable": "当前处于大分子编辑模式，无法插入画框，请先退出大分子编辑器再试。",
+    "unknownBioShape": "未知的生物图形 \"${shape}\"，可选值：${options}",
+    "unknownDiagram": "未知的专业图形 \"${kind}\"，可选值：${options}",
+    "unknownChemicalSymbol": "未知的化学符号 \"${symbol}\"",
+    "unknownFrameType": "未知的画框类型 \"${kind}\"，可选值：${options}",
+    "unknownStackOrder": "未知的叠放顺序 \"${order}\"，可选值：${options}",
+    "unknownNudgeDirection": "未知的微移方向 \"${direction}\"，可选值：left、right、up、down",
+    "scaleFactorPositive": "缩放因子必须是正有限数",
+    "fixedBondLengthPositive": "固定键长必须是正有限数",
+    "fixedBondAngleRange": "固定键角必须在 0 到 180 度之间",
+    "finishRnaBuilderBeforeReplace": "替换文档前请先完成 RNA Builder 序列编辑",
+    "fastaSequenceType": "FASTA 序列类型必须是 PEPTIDE、RNA 或 DNA",
+    "monomerLibraryMacroOnly": "小分子模式不允许更新单体库，请切换到宏分子模式",
+    "unknownPreset": "未知预设：${name}",
+    "settingsImportFailed": "导入设置失败：${error}",
+    "structureConversionFailed": "结构转换为 ${format} 格式失败：${error}",
+    "atomIndexOutOfRange": "原子索引超出原子列表范围",
+    "reactionWithRGroupsUnsupported": "暂不支持带 R-group 的反应",
+    "invalidSgroupsOmitted": "警告：检测到 ${count} 个无效 S-group，将被省略。"
   },
   "image": {
     "unsupportedType": "不支持的图片类型",

@@ -292,7 +292,8 @@
     "explicitHydrogens": "Tambah/Hapus hidrogen eksplisit",
     "viewer3D": "Penampil 3D",
     "helpWithShortcut": "Bantuan (?)",
-    "helpShortcut": "Bantuan ({{shortcut}})"
+    "helpShortcut": "Bantuan ({{shortcut}})",
+    "history": "Riwayat"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Memuat...",
     "alreadyInUse": "Sudah digunakan",
     "set": "Atur",
-    "unknownStructure": "Struktur tidak dikenal"
+    "unknownStructure": "Struktur tidak dikenal",
+    "showEmpty": "Tampilkan kosong"
   },
   "periodicTable": {
     "single": "Tunggal",
@@ -1466,7 +1468,30 @@
     "macroCircularLayout": "Tata letak molekul sirkular tidak tersedia dalam mode makro",
     "noSugarInRnaPreset": "Tidak ditemukan gula dalam preset RNA",
     "sequenceTypeRecognition": "Kesalahan saat pengenalan jenis sekuens (RNA, DNA, atau Peptida)",
-    "formatNotSupported": "{{formatName}} tidak didukung."
+    "formatNotSupported": "{{formatName}} tidak didukung.",
+    "fixedBondLengthPositive": "Panjang ikatan tetap harus berupa bilangan positif berhingga",
+    "fixedBondAngleRange": "Sudut ikatan tetap harus antara 0 dan 180 derajat",
+    "finishRnaBuilderBeforeReplace": "Selesaikan pengeditan urutan RNA Builder sebelum mengganti dokumen",
+    "fastaSequenceType": "Tipe urutan FASTA harus PEPTIDE, RNA, atau DNA",
+    "monomerLibraryMacroOnly": "Memperbarui pustaka monomer dalam mode molekul kecil tidak diizinkan, silakan beralih ke mode makromolekul",
+    "unknownPreset": "Preset tidak dikenal: ${name}",
+    "settingsImportFailed": "Gagal mengimpor pengaturan: ${error}",
+    "structureConversionFailed": "Gagal mengonversi struktur ke format ${format}: ${error}",
+    "macroHelmInsertUnavailable": "Tidak dapat menyisipkan monomer HELM saat editor makromolekul aktif. Keluar dari editor makromolekul dan coba lagi.",
+    "helmMonomerNotFound": "Monomer HELM \"${normalizedKey}\" tidak ditemukan. Periksa apakah kunci monomer sudah benar.",
+    "macroBioDrawInsertUnavailable": "Tidak dapat menyisipkan bentuk BioDraw saat editor makromolekul aktif. Keluar dari editor makromolekul dan coba lagi.",
+    "macroDiagramInsertUnavailable": "Tidak dapat menyisipkan diagram profesional saat editor makromolekul aktif. Keluar dari editor makromolekul dan coba lagi.",
+    "macroFrameInsertUnavailable": "Tidak dapat menyisipkan bingkai saat editor makromolekul aktif. Keluar dari editor makromolekul dan coba lagi.",
+    "unknownBioShape": "Bentuk BioDraw \"${shape}\" tidak dikenal. Nilai yang tersedia: ${options}",
+    "unknownDiagram": "Diagram profesional \"${kind}\" tidak dikenal. Nilai yang tersedia: ${options}",
+    "unknownChemicalSymbol": "Simbol kimia \"${symbol}\" tidak dikenal",
+    "unknownFrameType": "Jenis bingkai \"${kind}\" tidak dikenal. Nilai yang tersedia: ${options}",
+    "unknownStackOrder": "Urutan penumpukan \"${order}\" tidak dikenal. Nilai yang tersedia: ${options}",
+    "unknownNudgeDirection": "Arah geser \"${direction}\" tidak dikenal. Nilai yang tersedia: left, right, up, down",
+    "scaleFactorPositive": "Faktor skala harus berupa bilangan positif berhingga",
+    "atomIndexOutOfRange": "Indeks atom di luar jangkauan untuk daftar atom",
+    "reactionWithRGroupsUnsupported": "Reaksi dengan gugus-r tidak didukung saat ini",
+    "invalidSgroupsOmitted": "Peringatan: ${count} S-grup tidak valid terdeteksi. S-grup tersebut akan diabaikan."
   },
   "image": {
     "unsupportedType": "Jenis gambar tidak didukung",

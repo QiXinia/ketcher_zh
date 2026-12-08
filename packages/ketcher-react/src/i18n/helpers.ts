@@ -343,6 +343,17 @@ const LITERAL_ERROR_KEYS: Record<string, string> = {
   'It is impossible to merge fragments. Attachment point to establish bonds are not available.':
     'coreErrors.mergeFragmentsUnavailable',
   'Failed to load monomers library': 'coreErrors.monomerLibraryLoadFailed',
+  'Scale factor must be a positive finite number': 'coreErrors.scaleFactorPositive',
+  'Fixed bond length must be a positive finite number': 'coreErrors.fixedBondLengthPositive',
+  'Fixed bond angle must be between 0 and 180 degrees': 'coreErrors.fixedBondAngleRange',
+  'Finish RNA Builder sequence editing before replacing the document':
+    'coreErrors.finishRnaBuilderBeforeReplace',
+  'FASTA sequence type must be PEPTIDE, RNA or DNA': 'coreErrors.fastaSequenceType',
+  'Updating monomer library in small molecules mode is not allowed, please switch to macromolecules mode':
+    'coreErrors.monomerLibraryMacroOnly',
+  'Atom index out of range for atom list': 'coreErrors.atomIndexOutOfRange',
+  'Reactions with r-groups are not supported at the moment':
+    'coreErrors.reactionWithRGroupsUnsupported',
 };
 
 
@@ -398,8 +409,40 @@ const CHINESE_CORE_ERROR_PATTERNS = CHINESE_ERROR_MAPS.flatMap((map) =>
     }),
 );
 
+const ENGLISH_ERROR_PATTERNS = [
+  {
+    regex: /^Unknown preset: (.+)$/,
+    names: ['name'],
+    key: 'coreErrors.unknownPreset',
+  },
+  {
+    regex: /^Failed to import settings: (.+)$/,
+    names: ['error'],
+    key: 'coreErrors.settingsImportFailed',
+  },
+  {
+    regex: /^Failed to convert structure to (.+) format: (.+)$/,
+    names: ['format', 'error'],
+    key: 'coreErrors.structureConversionFailed',
+  },
+  {
+    regex: /^Warning: (.+) invalid S-groups were detected\. They will be omitted\.$/,
+    names: ['count'],
+    key: 'coreErrors.invalidSgroupsOmitted',
+  },
+];
+
 const translatePatternMessage = (message: string): string | null => {
   for (const pattern of CHINESE_CORE_ERROR_PATTERNS) {
+    const match = message.match(pattern.regex);
+    if (!match) continue;
+    const translated = String(i18n.t(pattern.key));
+    if (translated === pattern.key) continue;
+    const values = new Map<string, string>();
+    pattern.names.forEach((name, index) => values.set(name, match[index + 1] ?? ''));
+    return translated.replace(/\$\{([^}]+)\}/g, (_token, name: string) => values.get(name) ?? '');
+  }
+  for (const pattern of ENGLISH_ERROR_PATTERNS) {
     const match = message.match(pattern.regex);
     if (!match) continue;
     const translated = String(i18n.t(pattern.key));

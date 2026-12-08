@@ -292,7 +292,8 @@
     "explicitHydrogens": "Add/Remove explicit hydrogens",
     "viewer3D": "3D Viewer",
     "helpWithShortcut": "Help (?)",
-    "helpShortcut": "Help ({{shortcut}})"
+    "helpShortcut": "Help ({{shortcut}})",
+    "history": "History"
   },
   "dialog": {
     "ok": "OK",
@@ -1024,7 +1025,8 @@
     "loading": "Loading...",
     "alreadyInUse": "Already in use",
     "set": "Set",
-    "unknownStructure": "Unknown structure"
+    "unknownStructure": "Unknown structure",
+    "showEmpty": "Show empty"
   },
   "periodicTable": {
     "single": "Single",
@@ -1466,7 +1468,30 @@
     "graphic-color-must-be-hex": "Graphic object colour must be a hex colour",
     "select-chart-objects-first": "Please select one or more chart objects first",
     "sequenceTypeRecognition": "Error during sequence type recognition (RNA, DNA or Peptide)",
-    "formatNotSupported": "{{formatName}} is not supported."
+    "formatNotSupported": "{{formatName}} is not supported.",
+    "fixedBondLengthPositive": "Fixed bond length must be a positive finite number",
+    "fixedBondAngleRange": "Fixed bond angle must be between 0 and 180 degrees",
+    "finishRnaBuilderBeforeReplace": "Finish RNA Builder sequence editing before replacing the document",
+    "fastaSequenceType": "FASTA sequence type must be PEPTIDE, RNA or DNA",
+    "monomerLibraryMacroOnly": "Updating monomer library in small molecules mode is not allowed, please switch to macromolecules mode",
+    "unknownPreset": "Unknown preset: ${name}",
+    "settingsImportFailed": "Failed to import settings: ${error}",
+    "structureConversionFailed": "Failed to convert structure to ${format} format: ${error}",
+    "macroHelmInsertUnavailable": "Cannot insert HELM monomers while the macromolecule editor is active. Exit the macromolecule editor and try again.",
+    "helmMonomerNotFound": "HELM monomer \"${normalizedKey}\" was not found. Check that the monomer key is correct.",
+    "macroBioDrawInsertUnavailable": "Cannot insert BioDraw shapes while the macromolecule editor is active. Exit the macromolecule editor and try again.",
+    "macroDiagramInsertUnavailable": "Cannot insert professional diagrams while the macromolecule editor is active. Exit the macromolecule editor and try again.",
+    "macroFrameInsertUnavailable": "Cannot insert frames while the macromolecule editor is active. Exit the macromolecule editor and try again.",
+    "unknownBioShape": "Unknown BioDraw shape \"${shape}\". Available values: ${options}",
+    "unknownDiagram": "Unknown professional diagram \"${kind}\". Available values: ${options}",
+    "unknownChemicalSymbol": "Unknown chemical symbol \"${symbol}\"",
+    "unknownFrameType": "Unknown frame type \"${kind}\". Available values: ${options}",
+    "unknownStackOrder": "Unknown stacking order \"${order}\". Available values: ${options}",
+    "unknownNudgeDirection": "Unknown nudge direction \"${direction}\". Available values: left, right, up, down",
+    "scaleFactorPositive": "Scale factor must be a positive finite number",
+    "atomIndexOutOfRange": "Atom index out of range for atom list",
+    "reactionWithRGroupsUnsupported": "Reactions with r-groups are not supported at the moment",
+    "invalidSgroupsOmitted": "Warning: ${count} invalid S-groups were detected. They will be omitted."
   },
   "image": {
     "unsupportedType": "Unsupported image type",

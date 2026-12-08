@@ -1,5 +1,5 @@
 import { StrictMode, useEffect, useState } from 'react';
-import { Editor, InfoModal } from 'ketcher-react';
+import { Editor, InfoModal, i18n } from 'ketcher-react';
 import { Ketcher, StructServiceProvider } from 'ketcher-core';
 
 import 'ketcher-react/dist/index.css';
@@ -27,14 +27,16 @@ const App = () => {
   }, []);
 
   if (!structServiceProvider) {
-    return <div>Loading...</div>;
+    return <div>{i18n.t('common.loading')}</div>;
   }
 
   return (
     <StrictMode>
       {!isVisisible ? (
         <>
-          <button onClick={() => setIsVisisible(true)}>Show empty</button>
+          <button onClick={() => setIsVisisible(true)}>
+            {i18n.t('common.showEmpty')}
+          </button>
           <button
             onClick={() => {
               setIsVisisible(true);
