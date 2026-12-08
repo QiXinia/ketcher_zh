@@ -160,7 +160,7 @@ if (typeof document !== 'undefined') {
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key !== 'ketcher-language') return;
-    const language = normalizeKetcherLanguage(event.newValue, 'en-US');
+    const language = normalizeKetcherLanguage(event.newValue, 'zh-CN');
     if (language === i18n.resolvedLanguage || language === i18n.language) return;
     void i18n.changeLanguage(language).catch(() => undefined);
     if (typeof document !== 'undefined') {
