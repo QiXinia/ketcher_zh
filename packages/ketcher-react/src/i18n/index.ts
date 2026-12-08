@@ -153,4 +153,21 @@ if (typeof document !== 'undefined') {
   document.documentElement.dir = i18n.dir(savedLanguage);
 }
 
+// The host writes `ketcher-language` before creating the iframe, but a locale
+// switch may also arrive through localStorage alone (another tab, or a host
+// build that does not post `locale:change`). Follow that channel too so the
+// in-frame kernel never drifts from the ChemWiki language setting.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'ketcher-language') return;
+    const language = normalizeKetcherLanguage(event.newValue, 'en-US');
+    if (language === i18n.resolvedLanguage || language === i18n.language) return;
+    void i18n.changeLanguage(language).catch(() => undefined);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+      document.documentElement.dir = i18n.dir(language);
+    }
+  });
+}
+
 export default i18n;
